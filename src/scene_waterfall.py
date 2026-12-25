@@ -214,6 +214,8 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
             o.hide_render = True
         if o.type == "MESH":
             n = o.name.lower()
+            if any(n.startswith(p) for p in ("plane", "cube", "circle", "gear", "icosphere", "woman head", "man head")):
+                o.hide_render = True
             m = None
             if "hair" in n: m = mat(name+"_hairm", hair_c or (0.35,0.18,0.08), 0.42)
             elif "head" in n or "arm" in n or "hand" in n: m = skin
@@ -252,11 +254,10 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     head_z = mx.z - target_h * 0.15
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
-    face.rotation_euler = (math.radians(90), 0, math.radians(180 + yaw_deg))
+    face.rotation_euler = (math.radians(90), 0, math.radians(180))
     fw = 0.34
     face.scale = (fw, fw * 0.92, 1)
-    fx = math.sin(math.radians(yaw_deg)); fy = -math.cos(math.radians(yaw_deg))
-    face.location = (x + fx * 0.30, y + fy * 0.30, head_z)
+    face.location = (x + 0.04, y - 0.34, head_z)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
     mw = face.matrix_world.copy()
     face.parent = root
@@ -277,12 +278,41 @@ def pose_bone(rig, keywords, euler_deg):
     DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=22, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
-friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=14, shirt=PINK, legs=LEGS_P, skin=SKIN, hair_c=(0.16,0.08,0.05))
-hero_arm = pose_bone(hero, ["arm", "r"], (-150, 0, -20)) or pose_bone(hero, ["right", "arm"], (-150, 0, -20))
-friend_arm = pose_bone(friend, ["arm", "r"], (-165, 0, -10)) or pose_bone(friend, ["right", "arm"], (-165, 0, -10))
+hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=202, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=194, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
+hero_arm = pose_bone(hero, ["upperarm", "r"], (0, 0, 155))
+friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 165))
 pose_bone(hero, ["head"], (-18, 0, 0))
 pose_bone(friend, ["head"], (-14, 0, 0))
+
+
+GLB = os.path.join(ROOT, "assets/roblox/old-roblox-items/source/Old Roblox Items/Old Roblox Items.glb")
+def add_hair(rig, want, x, y, top_z, color):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=GLB)
+    imported = [o for o in bpy.data.objects if o not in before]
+    keep = next((o for o in imported if o.name.strip().startswith(want)), None)
+    for o in imported:
+        if o is not keep: bpy.data.objects.remove(o, do_unlink=True)
+    if not keep:
+        DEBUG.append(f"HAIR MISS {want} {[o.name for o in imported]}"); return
+    keep.data.materials.clear(); keep.data.materials.append(mat(want+"_m", color, 0.42))
+    bpy.context.view_layer.update()
+    pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
+    mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
+    k = 0.85 / max(mx.x - mn.x, 0.001)
+    keep.scale = tuple(v * k for v in keep.scale)
+    bpy.context.view_layer.update()
+    pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
+    mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
+    keep.location.x += x - (mn.x + mx.x) / 2
+    keep.location.y += (y + 0.05) - (mn.y + mx.y) / 2
+    keep.location.z += (top_z - 0.42) - mn.z
+    mw = keep.matrix_world.copy()
+    keep.parent = rig["root"]; keep.matrix_parent_inverse = rig["root"].matrix_world.inverted(); keep.matrix_world = mw
+    DEBUG.append(f"HAIR {want} ok")
+add_hair(hero, "Bacon Hair Boy", -1.35, -1.55, 3.35, (0.55, 0.28, 0.10))
+add_hair(friend, "BrownHair1", -3.05, -2.15, 3.15, (0.16, 0.08, 0.05))
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
@@ -328,10 +358,10 @@ for f in range(1, FRAMES + 1, 4):
             c.location.x += 0.0  # base stored below via offset
     # hero point up + bounce, friend wave (real rig bones)
     if hero_arm:
-        hero_arm.rotation_euler = (math.radians(-150 + math.sin(t * 3.2) * 10), 0, math.radians(-20))
+        hero_arm.rotation_euler = (0, 0, math.radians(155 + math.sin(t * 3.2) * 10))
         hero_arm.keyframe_insert("rotation_euler", frame=f)
     if friend_arm:
-        friend_arm.rotation_euler = (math.radians(-165 + math.sin(t * 6.0) * 24), 0, math.radians(-10))
+        friend_arm.rotation_euler = (0, 0, math.radians(165 + math.sin(t * 6.0) * 24))
         friend_arm.keyframe_insert("rotation_euler", frame=f)
     for rig, ph in ((hero, 0.0), (friend, 1.4)):
         rig["root"].location.z = abs(math.sin(t * 3.2 + ph)) * 0.08
