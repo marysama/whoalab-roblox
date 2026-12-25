@@ -254,7 +254,7 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     head_z = mx.z - target_h * 0.15
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
-    face.rotation_euler = (math.radians(90), 0, 0)
+    face.rotation_euler = (math.radians(-90), 0, math.radians(180))
     fw = 0.34
     face.scale = (fw, fw * 0.92, 1)
     face.location = (x + 0.04, y - 0.34, head_z)
