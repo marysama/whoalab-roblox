@@ -199,14 +199,15 @@ ball("sun", (-4.9, 5.5, 9.3), (0.85, 0.3, 0.85), SUNM)
 FACES = os.path.join(ROOT, "assets/roblox/starter-rigs/faces/Roblox HD Faces")
 GLB = os.path.join(ROOT, "assets/roblox/old-roblox-items/source/Old Roblox Items/Old Roblox Items.glb")
 
+HAIR_INDEX = {"Bacon Hair Boy": 0, "RedHair": 4}  # node order in GLB; importer renames objects
 def import_hair(want_name):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=GLB)
     imported = [o for o in bpy.data.objects if o not in before]
-    keep = None
+    print("GLB imported:", [o.name for o in imported])
+    keep = imported[HAIR_INDEX[want_name]] if len(imported) > HAIR_INDEX[want_name] else None
     for o in imported:
-        if o.name.startswith(want_name): keep = o
-        else: bpy.data.objects.remove(o, do_unlink=True)
+        if o is not keep: bpy.data.objects.remove(o, do_unlink=True)
     return keep
 
 def fit_hair(hair, head_center, head_w=1.02):
@@ -275,6 +276,7 @@ def key(o, frame):
     o.keyframe_insert("rotation_euler", frame=frame)
     o.keyframe_insert("scale", frame=frame)
 
+Z0 = {}
 for f in range(1, FRAMES + 1, 4):
     t = (f - 1) / FPS
     # droplets + streaks climb upward, wrap
@@ -304,8 +306,8 @@ for f in range(1, FRAMES + 1, 4):
         bounce = abs(math.sin(t * 3.2 + ph)) * 0.07
         for k in ("torso", "head", "face", "hair"):
             if k in parts:
-                if not hasattr(parts[k], "_z0"): parts[k]._z0 = parts[k].location.z
-                parts[k].location.z = parts[k]._z0 + bounce
+                z0 = Z0.setdefault(parts[k].name, parts[k].location.z)
+                parts[k].location.z = z0 + bounce
                 parts[k].keyframe_insert("location", frame=f)
         for k in ("armL", "armR"):
             parts[k].keyframe_insert("rotation_euler", frame=f)
@@ -313,8 +315,7 @@ for f in range(1, FRAMES + 1, 4):
     cam.location = (-0.7 + t * 0.16, -13.5 + t * 0.34, 4.6 + math.sin(t * 0.7) * 0.22)
     cam.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
-        if not hasattr(s, "_z0"): s._z0 = s.location.z
-        s.location.z = s._z0 + math.sin(t * 2.4 + i) * 0.10
+        s.location.z = Z0.setdefault(s.name, s.location.z) + math.sin(t * 2.4 + i) * 0.10
         s.keyframe_insert("location", frame=f)
 
 # linear interpolation everywhere (no ease weirdness on wraps)
