@@ -259,10 +259,6 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     face.scale = (fw, fw * 0.92, 1)
     face.location = (x + 0.04, y - 0.34, head_z)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
-    mw = face.matrix_world.copy()
-    face.parent = root
-    face.matrix_parent_inverse = root.matrix_world.inverted()
-    face.matrix_world = mw
     return {"root": root, "arm": arm, "objs": keep, "face": face}
 
 def pose_bone(rig, keywords, euler_deg):
@@ -308,8 +304,7 @@ def add_hair(rig, want, x, y, top_z, color):
     keep.location.x += x - (mn.x + mx.x) / 2
     keep.location.y += (y + 0.05) - (mn.y + mx.y) / 2
     keep.location.z += (top_z - 0.28) - mn.z
-    mw = keep.matrix_world.copy()
-    keep.parent = rig["root"]; keep.matrix_parent_inverse = rig["root"].matrix_world.inverted(); keep.matrix_world = mw
+    rig.setdefault("extra", []).append(keep)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     DEBUG.append(f"HAIR {want} bbox {tuple(map(min, zip(*pts)))} {tuple(map(max, zip(*pts)))}")
@@ -366,8 +361,12 @@ for f in range(1, FRAMES + 1, 4):
         friend_arm.rotation_euler = (0, 0, math.radians(165 + math.sin(t * 6.0) * 24))
         friend_arm.keyframe_insert("rotation_euler", frame=f)
     for rig, ph in ((hero, 0.0), (friend, 1.4)):
-        rig["root"].location.z = abs(math.sin(t * 3.2 + ph)) * 0.08
+        bz = abs(math.sin(t * 3.2 + ph)) * 0.08
+        rig["root"].location.z = bz
         rig["root"].keyframe_insert("location", frame=f)
+        for o in [rig["face"]] + rig.get("extra", []):
+            o.location.z = Z0.setdefault(o.name, o.location.z) + bz
+            o.keyframe_insert("location", frame=f)
     # camera slow push + drift (never static)
     cam.location = (-1.1 + t * 0.18, -16.2 + t * 0.38, 4.9 + math.sin(t * 0.7) * 0.22)
     cam.keyframe_insert("location", frame=f)
