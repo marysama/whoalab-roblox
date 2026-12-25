@@ -278,9 +278,9 @@ def pose_bone(rig, keywords, euler_deg):
     DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=202, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
-friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=194, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
-hero_arm = pose_bone(hero, ["upperarm", "r"], (0, 0, 155))
+hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=22, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=14, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
+hero_arm = pose_bone(hero, ["upperarm", "l"], (0, 0, -155))
 friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 165))
 pose_bone(hero, ["head"], (-18, 0, 0))
 pose_bone(friend, ["head"], (-14, 0, 0))
@@ -300,14 +300,14 @@ def add_hair(rig, want, x, y, top_z, color):
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
-    k = 0.85 / max(mx.x - mn.x, 0.001)
+    k = 1.02 / max(mx.x - mn.x, 0.001)
     keep.scale = tuple(v * k for v in keep.scale)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
     keep.location.x += x - (mn.x + mx.x) / 2
     keep.location.y += (y + 0.05) - (mn.y + mx.y) / 2
-    keep.location.z += (top_z - 0.42) - mn.z
+    keep.location.z += (top_z - 0.28) - mn.z
     mw = keep.matrix_world.copy()
     keep.parent = rig["root"]; keep.matrix_parent_inverse = rig["root"].matrix_world.inverted(); keep.matrix_world = mw
     DEBUG.append(f"HAIR {want} ok")
@@ -358,7 +358,7 @@ for f in range(1, FRAMES + 1, 4):
             c.location.x += 0.0  # base stored below via offset
     # hero point up + bounce, friend wave (real rig bones)
     if hero_arm:
-        hero_arm.rotation_euler = (0, 0, math.radians(155 + math.sin(t * 3.2) * 10))
+        hero_arm.rotation_euler = (0, 0, math.radians(-155 + math.sin(t * 3.2) * 10))
         hero_arm.keyframe_insert("rotation_euler", frame=f)
     if friend_arm:
         friend_arm.rotation_euler = (0, 0, math.radians(165 + math.sin(t * 6.0) * 24))
