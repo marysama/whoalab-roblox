@@ -20,3 +20,9 @@ atas tebing 30 m. Frame 0 "FALLING UP?!", taruhan A gravity glitch /
 B the wind / C camera trick, pin: "You picked gravity, wind, or camera
 trick — which one?". Proof 8 detik tanpa narasi; episode penuh 42-48 detik
 menunggu penilaian user atas proof ini. Jangan upload sebelum dinilai.
+
+## Status 25 Des 2026 malam — koreksi user
+Render proof sebelumnya DITOLAK user karena dirender dari staging di repo lama.
+Repo ini pure baru: hanya skill + asset terkurasi Drive + scene/workflow baru,
+tanpa data/episode/asset desain L lama. Belum ada hasil render yang sah.
+Render berikutnya hanya dari repo GitHub baru marysama/whoalab-roblox.
