@@ -1,5 +1,8 @@
 name: WhoaLab Roblox render
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/render.yml", ".github/trigger-render.txt"]
   workflow_dispatch:
     inputs:
       frames: { description: "frames (192=8s@24fps)", default: "192" }
@@ -23,7 +26,7 @@ jobs:
           ~/blender/blender --version
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libgl1 libegl1 libxkbcommon0 fonts-dejavu-core python3-pil
       - name: Render scene (EEVEE, real assets)
-        env: { FRAMES: "${{ inputs.frames }}", STILL: "${{ inputs.still }}" }
+        env: { FRAMES: "${{ inputs.frames || '192' }}", STILL: "${{ inputs.still || '0' }}" }
         run: |
           if [ "$STILL" = "1" ]; then export STILL=1; else unset STILL; fi
           time ~/blender/blender -b --factory-startup --python-exit-code 1 --python src/scene_waterfall.py
