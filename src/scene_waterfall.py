@@ -53,7 +53,7 @@ def mat(name, rgb, rough=0.38, alpha=1.0, emit=0.0):
     return m
 
 def tex_mat(name, path):
-    m = bpy.data.materials.new(name); m.use_nodes = True
+    m = bpy.data.materials.new(name); m.use_nodes = True; m.use_backface_culling = False
     nt = m.node_tree; bs = nt.nodes["Principled BSDF"]
     bs.inputs["Roughness"].default_value = 0.45
     tex = nt.nodes.new("ShaderNodeTexImage")
@@ -255,9 +255,9 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
     face.rotation_euler = (math.radians(-90), 0, math.radians(180))
-    fw = 0.34
+    fw = 0.44
     face.scale = (fw, fw * 0.92, 1)
-    face.location = (x + 0.04, y - 0.34, head_z)
+    face.location = (x + 0.04, y - 0.58, head_z)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
     return {"root": root, "arm": arm, "objs": keep, "face": face}
 
