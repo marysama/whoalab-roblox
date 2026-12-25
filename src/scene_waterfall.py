@@ -254,7 +254,7 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     head_z = mx.z - target_h * 0.15
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
-    face.rotation_euler = (math.radians(90), 0, math.radians(180))
+    face.rotation_euler = (math.radians(90), 0, 0)
     fw = 0.34
     face.scale = (fw, fw * 0.92, 1)
     face.location = (x + 0.04, y - 0.34, head_z)
@@ -278,8 +278,8 @@ def pose_bone(rig, keywords, euler_deg):
     DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=22, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
-friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=14, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
+hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=202, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=194, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
 hero_arm = pose_bone(hero, ["upperarm", "l"], (0, 0, -155))
 friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 165))
 pose_bone(hero, ["head"], (-18, 0, 0))
@@ -310,7 +310,9 @@ def add_hair(rig, want, x, y, top_z, color):
     keep.location.z += (top_z - 0.28) - mn.z
     mw = keep.matrix_world.copy()
     keep.parent = rig["root"]; keep.matrix_parent_inverse = rig["root"].matrix_world.inverted(); keep.matrix_world = mw
-    DEBUG.append(f"HAIR {want} ok")
+    bpy.context.view_layer.update()
+    pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
+    DEBUG.append(f"HAIR {want} bbox {tuple(map(min, zip(*pts)))} {tuple(map(max, zip(*pts)))}")
 add_hair(hero, "Bacon Hair Boy", -1.35, -1.55, 3.35, (0.55, 0.28, 0.10))
 add_hair(friend, "BrownHair1", -3.05, -2.15, 3.15, (0.16, 0.08, 0.05))
 
