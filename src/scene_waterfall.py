@@ -31,11 +31,12 @@ sc.frame_start, sc.frame_end = 1, FRAMES
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = os.path.join(ROOT, "out", "frames", "f")
 os.makedirs(os.path.dirname(sc.render.filepath), exist_ok=True)
-sc.view_settings.view_transform = "Standard"
+sc.view_settings.view_transform = "AgX"
+sc.view_settings.look = "AgX - Punchy"
 world = bpy.data.worlds.new("W"); sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.36, 0.66, 0.98, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.75
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.45
 
 def mat(name, rgb, rough=0.38, alpha=1.0, emit=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -163,26 +164,16 @@ for i in range(34):
     s = ball(f"spray{i}", (2.55 + math.cos(a) * rr, 0.1 + math.sin(a) * rr * 0.6, 6.25 + random.uniform(0, 0.55)),
              (sz, sz, sz * 0.8), FOAM)
     spray.append(s)
-# Kenney VFX sprite glow at spray + pool splash
-vfx_dir = os.path.join(ROOT, "assets/roblox/vfx_kenney_particle_pack")
-circle = None
-for dp, _, fs in os.walk(vfx_dir):
-    if "circle_01.png" in fs: circle = os.path.join(dp, "circle_01.png")
+# Kenney sprites omitted: read as giant bubble in still v1
 sprites = []
-if circle:
-    sm = tex_mat("kenney_circle", circle)
-    for i, (loc, sc_) in enumerate([((2.55, -0.55, 6.45), 3.4), ((2.55, -0.75, 0.65), 2.6)]):
-        bpy.ops.mesh.primitive_plane_add(location=loc)
-        p = bpy.context.object; p.name = f"vfx{i}"; p.scale = (sc_, sc_, sc_)
-        p.rotation_euler = (math.radians(90), 0, 0); p.data.materials.append(sm)
-        sprites.append(p)
 
 # ---------- floating obby islands + clouds + sun ----------
 islands = []
 for i, (loc, m) in enumerate([((-3.4, 2.2, 4.6), ORANGE), ((-1.5, 3.0, 6.1), GREEN), ((-4.6, 3.4, 6.8), PINK)]):
     isl = box(f"island{i}", loc, (1.7, 1.7, 0.42), m, bevel=0.08)
-    cone = cyl(f"island_tip{i}", (loc[0], loc[1], loc[2] - 0.62), 0.02, 0.85, GRAY_L, verts=4)
-    cone.scale = (28, 28, 1); cone.rotation_euler = (math.pi, 0, math.radians(45))
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.05, radius2=0.0, depth=0.95,
+                                    location=(loc[0], loc[1], loc[2] - 0.68), rotation=(math.pi, 0, math.radians(45)))
+    cone = bpy.context.object; cone.name = f"island_tip{i}"; cone.data.materials.append(GRAY_L)
     for sx in (-0.5, 0, 0.5):
         for sy in (-0.5, 0.5):
             cyl(f"istud{i}", (loc[0] + sx, loc[1] + sy, loc[2] + 0.27), 0.13, 0.12, m, verts=12)
@@ -199,13 +190,12 @@ ball("sun", (-4.9, 5.5, 9.3), (0.85, 0.3, 0.85), SUNM)
 FACES = os.path.join(ROOT, "assets/roblox/starter-rigs/faces/Roblox HD Faces")
 GLB = os.path.join(ROOT, "assets/roblox/old-roblox-items/source/Old Roblox Items/Old Roblox Items.glb")
 
-HAIR_INDEX = {"Bacon Hair Boy": 0, "RedHair": 4}  # node order in GLB; importer renames objects
 def import_hair(want_name):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=GLB)
     imported = [o for o in bpy.data.objects if o not in before]
     print("GLB imported:", [o.name for o in imported])
-    keep = imported[HAIR_INDEX[want_name]] if len(imported) > HAIR_INDEX[want_name] else None
+    keep = next((o for o in imported if o.name.strip().startswith(want_name)), None)
     for o in imported:
         if o is not keep: bpy.data.objects.remove(o, do_unlink=True)
     return keep
@@ -223,6 +213,10 @@ def fit_hair(hair, head_center, head_w=1.02):
     hair.location.x += head_center[0] - (mn.x + mx.x) / 2
     hair.location.y += head_center[1] + 0.06 - (mn.y + mx.y) / 2
     hair.location.z += (head_center[2] + 0.18) - mn.z
+    bpy.context.view_layer.update()
+    corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
+    print("HAIR FIT", hair.name, "scale", tuple(hair.scale), "bbox",
+          tuple(map(min, zip(*corners))), tuple(map(max, zip(*corners))), "head", head_center)
     return hair
 
 def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
@@ -239,7 +233,7 @@ def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
     bpy.ops.mesh.primitive_plane_add(location=(x, y - 0.475 * scale, 2.72 * scale))
     face = bpy.context.object; face.name = name + "_face"
     face.rotation_euler = (math.radians(90), 0, math.radians(180))
-    face.scale = (0.46 * scale, 0.44 * scale, 1)
+    face.scale = (0.80 * scale, 0.76 * scale, 1)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
     parts["face"] = face
     hair = import_hair(hair_name)
@@ -252,20 +246,20 @@ def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
             o.scale = tuple(s * scale if o.name.endswith("_face") is False else s for s in o.scale)
     return parts
 
-hero = character("hero", -1.55, -1.55, BLUE, LEGS_G, YELLOW, "Absolutely Shocked.png", "Bacon Hair Boy")
-friend = character("friend", -3.05, -1.95, PINK, LEGS_P, SKIN, "Cheerful Grin.png", "RedHair")
+hero = character("hero", -1.35, -1.55, BLUE, LEGS_G, YELLOW, "Absolutely Shocked.png", "Bacon Hair Boy")
+friend = character("friend", -2.85, -2.05, PINK, LEGS_P, SKIN, "Cheerful Grin.png", "RedHair")
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
-sun = bpy.context.object; sun.data.energy = 3.2
+sun = bpy.context.object; sun.data.energy = 4.2
 sun.rotation_euler = (math.radians(52), math.radians(8), math.radians(-32))
 bpy.ops.object.light_add(type="AREA", location=(0, -9, 6))
-fill = bpy.context.object; fill.data.energy = 260; fill.data.size = 7
+fill = bpy.context.object; fill.data.energy = 110; fill.data.size = 7
 fill.rotation_euler = (math.radians(72), 0, 0)
 
-bpy.ops.object.empty_add(location=(0.55, 0.4, 3.1))
+bpy.ops.object.empty_add(location=(0.1, 0.4, 3.0))
 target = bpy.context.object
-bpy.ops.object.camera_add(location=(-0.7, -13.5, 4.6))
+bpy.ops.object.camera_add(location=(-1.1, -16.8, 5.4))
 cam = bpy.context.object; sc.camera = cam; cam.data.lens = 34
 con = cam.constraints.new("TRACK_TO"); con.target = target
 con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
@@ -292,7 +286,7 @@ for f in range(1, FRAMES + 1, 4):
         r.keyframe_insert("scale", frame=f)
     for isl, cone, z0 in islands:
         dz = math.sin(t * 1.1 + z0) * 0.14
-        isl.location.z = z0 + dz; cone.location.z = z0 - 0.62 + dz
+        isl.location.z = z0 + dz; cone.location.z = z0 - 0.68 + dz
         isl.keyframe_insert("location", frame=f); cone.keyframe_insert("location", frame=f)
     for grp in clouds:
         for c in grp:
@@ -312,7 +306,7 @@ for f in range(1, FRAMES + 1, 4):
         for k in ("armL", "armR"):
             parts[k].keyframe_insert("rotation_euler", frame=f)
     # camera slow push + drift (never static)
-    cam.location = (-0.7 + t * 0.16, -13.5 + t * 0.34, 4.6 + math.sin(t * 0.7) * 0.22)
+    cam.location = (-1.1 + t * 0.18, -16.8 + t * 0.38, 5.4 + math.sin(t * 0.7) * 0.22)
     cam.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
         s.location.z = Z0.setdefault(s.name, s.location.z) + math.sin(t * 2.4 + i) * 0.10
