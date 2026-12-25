@@ -192,12 +192,13 @@ ball("sun", (-4.9, 5.5, 9.3), (0.85, 0.3, 0.85), SUNM)
 FACES = os.path.join(ROOT, "assets/roblox/starter-rigs/faces/Roblox HD Faces")
 RIGS = os.path.join(ROOT, "assets/roblox/starter-rigs/rigs")
 
-def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18):
+DEBUG = []
+def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt=None, legs=None, skin=None, hair_c=None):
     path = os.path.join(RIGS, blend_file)
     with bpy.data.libraries.load(path) as (data_from, data_to):
         data_to.objects = list(data_from.objects)
     objs = [o for o in data_to.objects if o is not None]
-    print("RIG", name, "objects:", [(o.name, o.type) for o in objs])
+    DEBUG.append(f"RIG {name} objects: {[(o.name, o.type) for o in objs]}")
     keep = []
     for o in objs:
         if o.type in ("CAMERA", "LIGHT"):
@@ -206,56 +207,61 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18):
         keep.append(o)
     arm = next((o for o in keep if o.type == "ARMATURE"), None)
     if arm:
-        print("RIG", name, "bones:", [b.name for b in arm.data.bones])
+        DEBUG.append(f"RIG {name} bones: {[b.name for b in arm.data.bones]}")
         arm.hide_render = True
     for o in keep:
         if o.type not in ("MESH", "ARMATURE"):
             o.hide_render = True
-    bpy.context.view_layer.update()
-    # world bbox of meshes
-    pts = []
-    for o in keep:
         if o.type == "MESH":
-            pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
-    mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
-    h = max(mx.z - mn.z, 0.001)
-    k = target_h / h
-    bpy.ops.object.empty_add(location=(x, y, 0))
+            n = o.name.lower()
+            m = None
+            if "hair" in n: m = mat(name+"_hairm", hair_c or (0.35,0.18,0.08), 0.42)
+            elif "head" in n or "arm" in n or "hand" in n: m = skin
+            elif "leg" in n or "foot" in n: m = legs
+            elif "torso" in n or "body" in n or "shirt" in n: m = shirt
+            if m:
+                o.data.materials.clear(); o.data.materials.append(m)
+    bpy.context.view_layer.update()
+    def bbox():
+        pts = []
+        for o in keep:
+            if o.type == "MESH" and not o.hide_render:
+                pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
+        return Vector(map(min, zip(*pts))), Vector(map(max, zip(*pts)))
+    mn, mx = bbox()
+    DEBUG.append(f"RIG {name} raw bbox {tuple(mn)} {tuple(mx)}")
+    k = target_h / max(mx.z - mn.z, 0.001)
+    cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
+    bpy.ops.object.empty_add(location=(0, 0, 0))
     root = bpy.context.object; root.name = name + "_root"
-    root.rotation_euler = (0, 0, math.radians(yaw_deg))
     for o in keep:
         if o.parent is None:
             mw = o.matrix_world.copy()
             o.parent = root
             o.matrix_parent_inverse = root.matrix_world.inverted()
             o.matrix_world = mw
-    # scale about feet center: shift children so bbox center x/y at origin, feet z=0, then scale root
-    cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
     for o in keep:
         if o.parent is root:
             o.location.x -= cx; o.location.y -= cy; o.location.z -= mn.z
+    root.location = (x, y, 0)
     root.scale = (k, k, k)
+    root.rotation_euler = (0, 0, math.radians(yaw_deg))
     bpy.context.view_layer.update()
-    pts = []
-    for o in keep:
-        if o.type == "MESH":
-            pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
-    mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
-    print("RIG", name, "final bbox", tuple(mn), tuple(mx))
-    # HD face plane on front of head area (top of bbox, facing camera -Y, yawed with root)
-    head_z = mx.z - target_h * 0.16
+    mn, mx = bbox()
+    DEBUG.append(f"RIG {name} final bbox {tuple(mn)} {tuple(mx)} k={k}")
+    head_z = mx.z - target_h * 0.15
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
     face.rotation_euler = (math.radians(90), 0, math.radians(180 + yaw_deg))
-    fw = min((mx.x - mn.x) * 0.34, 0.62)
+    fw = 0.34
     face.scale = (fw, fw * 0.92, 1)
-    # push face to front surface along facing dir
     fx = math.sin(math.radians(yaw_deg)); fy = -math.cos(math.radians(yaw_deg))
-    depth = (mx.y - mn.y) / 2 + 0.03
-    face.location = (x + fx * depth * 0.55, y + fy * depth * 0.55, head_z)
+    face.location = (x + fx * 0.30, y + fy * 0.30, head_z)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
+    mw = face.matrix_world.copy()
     face.parent = root
     face.matrix_parent_inverse = root.matrix_world.inverted()
+    face.matrix_world = mw
     return {"root": root, "arm": arm, "objs": keep, "face": face}
 
 def pose_bone(rig, keywords, euler_deg):
@@ -266,13 +272,13 @@ def pose_bone(rig, keywords, euler_deg):
         if all(kw in n for kw in keywords):
             pb.rotation_mode = "XYZ"
             pb.rotation_euler = tuple(math.radians(a) for a in euler_deg)
-            print("POSE", pb.name, euler_deg)
+            DEBUG.append(f"POSE {pb.name} {euler_deg}")
             return pb
-    print("POSE MISS", keywords, [b.name for b in arm.pose.bones])
+    DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=22)
-friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=14)
+hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=22, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=14, shirt=PINK, legs=LEGS_P, skin=SKIN, hair_c=(0.16,0.08,0.05))
 hero_arm = pose_bone(hero, ["arm", "r"], (-150, 0, -20)) or pose_bone(hero, ["right", "arm"], (-150, 0, -20))
 friend_arm = pose_bone(friend, ["arm", "r"], (-165, 0, -10)) or pose_bone(friend, ["right", "arm"], (-165, 0, -10))
 pose_bone(hero, ["head"], (-18, 0, 0))
@@ -343,6 +349,7 @@ for o in bpy.data.objects:
         for fc in o.animation_data.action.fcurves:
             for kp in fc.keyframe_points: kp.interpolation = "LINEAR"
 
+open(os.path.join(ROOT, "out", "debug.txt"), "w").write("\n".join(DEBUG))
 if os.environ.get("STILL"):
     for fr in [1, 72, 132, FRAMES]:
         sc.frame_set(fr)

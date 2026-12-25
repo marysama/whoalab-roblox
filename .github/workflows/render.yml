@@ -60,7 +60,7 @@ jobs:
         if: always()
         run: |
           ls -lh out/ || true
-          mkdir -p /tmp/res && cp out/*.png out/*.mp4 /tmp/res/ 2>/dev/null || true
+          mkdir -p /tmp/res && cp out/*.png out/*.mp4 out/*.txt /tmp/res/ 2>/dev/null || true
           cd /tmp/res && git init -q -b results && git config user.name Yujin && git config user.email yujin@muse
           git add -A && git commit -qm "render results ${{ github.sha }}" || exit 0
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" results
