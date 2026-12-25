@@ -111,9 +111,9 @@ LEAF = mat("leaf", (0.12, 0.62, 0.25), 0.55)
 SUNM = mat("sun", (1.0, 0.85, 0.25), 0.3, emit=1.6)
 
 # ---------- baseplate with studs ----------
-box("baseplate", (0, 1.2, -0.22), (15, 11, 0.45), GREEN, bevel=0.06)
-stud = cyl("stud", (-6.3, -3.4, 0.06), 0.16, 0.12, GREEN_D, verts=16)
-for axis, count, off in (("X", 15, 0.9), ("Y", 10, 0.9)):
+box("baseplate", (0, -0.6, -0.22), (16, 15, 0.45), GREEN, bevel=0.06)
+stud = cyl("stud", (-6.3, -6.6, 0.06), 0.16, 0.12, GREEN_D, verts=16)
+for axis, count, off in (("X", 15, 0.9), ("Y", 14, 0.9)):
     mod = stud.modifiers.new("arr" + axis, "ARRAY")
     mod.count = count; mod.relative_offset_displace = (0, 0, 0)
     mod.constant_offset_displace = (off if axis == "X" else 0, off if axis == "Y" else 0, 0)
@@ -240,7 +240,7 @@ def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
         hair.name = name + "_hair"
         hair.data.materials.clear()
         hair.data.materials.append(mat(name + "_hairmat",
-            (0.55, 0.28, 0.10) if "Bacon" in hair_name else (0.72, 0.16, 0.08), 0.42))
+            (0.55, 0.28, 0.10) if "Bacon" in hair_name else (0.30, 0.16, 0.08), 0.42))
         fit_hair(hair, (x, y, 2.72 * scale + 0.49 * scale))
         parts["hair"] = hair
     if scale != 1.0:
@@ -249,7 +249,7 @@ def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
     return parts
 
 hero = character("hero", -1.35, -1.55, BLUE, LEGS_G, YELLOW, "Epic Face.png", "Bacon Hair Boy")
-friend = character("friend", -2.85, -2.05, PINK, LEGS_P, SKIN, "Cheerful Grin.png", "RedHair")
+friend = character("friend", -2.85, -2.05, PINK, LEGS_P, SKIN, "Cheerful Grin.png", "BrownHair1")
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
