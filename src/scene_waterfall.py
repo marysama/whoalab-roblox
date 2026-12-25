@@ -31,12 +31,11 @@ sc.frame_start, sc.frame_end = 1, FRAMES
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = os.path.join(ROOT, "out", "frames", "f")
 os.makedirs(os.path.dirname(sc.render.filepath), exist_ok=True)
-sc.view_settings.view_transform = "AgX"
-sc.view_settings.look = "AgX - Punchy"
+sc.view_settings.view_transform = "Standard"
 world = bpy.data.worlds.new("W"); sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.36, 0.66, 0.98, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.45
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.62
 
 def mat(name, rgb, rough=0.38, alpha=1.0, emit=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -95,7 +94,7 @@ GREEN = mat("baseplate", (0.16, 0.72, 0.22), 0.5)
 GREEN_D = mat("grass_dark", (0.10, 0.55, 0.18), 0.55)
 GRAY = mat("cliff", (0.42, 0.45, 0.52), 0.6)
 GRAY_L = mat("cliff_l", (0.55, 0.58, 0.65), 0.6)
-WATER = mat("water", (0.10, 0.55, 0.98), 0.12, alpha=0.55)
+WATER = mat("water", (0.04, 0.45, 0.98), 0.12, alpha=0.68)
 WATER_D = mat("pool", (0.05, 0.42, 0.95), 0.08)
 DROP = mat("droplet", (0.62, 0.86, 1.0), 0.1, alpha=0.85, emit=0.25)
 FOAM = mat("foam", (0.96, 0.99, 1.0), 0.35, alpha=0.92)
@@ -140,7 +139,7 @@ for i in range(3):
     r = bpy.context.object; r.name = f"ring{i}"; r.data.materials.append(FOAM); rings.append(r)
 
 # ---------- waterfall column climbing UP ----------
-col = cyl("fall_column", (2.55, 0.05, 3.05), 0.62, 5.9, WATER, verts=28)
+col = cyl("fall_column", (2.55, 0.05, 3.05), 0.78, 5.9, WATER, verts=28)
 col.scale = (1.0, 0.62, 1.0)
 # white streaks inside column, moving up
 streaks = []
@@ -205,14 +204,14 @@ def fit_hair(hair, head_center, head_w=1.02):
     corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
     mn = Vector(map(min, zip(*corners))); mx = Vector(map(max, zip(*corners)))
     size = mx - mn
-    k = (head_w * 1.22) / max(size.x, 0.001)
+    k = min((head_w * 1.22) / max(size.x, 0.001), 0.95 / max(size.z, 0.001))
     hair.scale = tuple(s * k for s in hair.scale)
     bpy.context.view_layer.update()
     corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
     mn = Vector(map(min, zip(*corners))); mx = Vector(map(max, zip(*corners)))
     hair.location.x += head_center[0] - (mn.x + mx.x) / 2
     hair.location.y += head_center[1] + 0.06 - (mn.y + mx.y) / 2
-    hair.location.z += (head_center[2] + 0.18) - mn.z
+    hair.location.z += (head_center[2] - 0.62) - mn.z
     bpy.context.view_layer.update()
     corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
     print("HAIR FIT", hair.name, "scale", tuple(hair.scale), "bbox",
@@ -239,6 +238,9 @@ def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
     hair = import_hair(hair_name)
     if hair:
         hair.name = name + "_hair"
+        hair.data.materials.clear()
+        hair.data.materials.append(mat(name + "_hairmat",
+            (0.55, 0.28, 0.10) if "Bacon" in hair_name else (0.72, 0.16, 0.08), 0.42))
         fit_hair(hair, (x, y, 2.72 * scale + 0.49 * scale))
         parts["hair"] = hair
     if scale != 1.0:
@@ -246,7 +248,7 @@ def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
             o.scale = tuple(s * scale if o.name.endswith("_face") is False else s for s in o.scale)
     return parts
 
-hero = character("hero", -1.35, -1.55, BLUE, LEGS_G, YELLOW, "Absolutely Shocked.png", "Bacon Hair Boy")
+hero = character("hero", -1.35, -1.55, BLUE, LEGS_G, YELLOW, "Epic Face.png", "Bacon Hair Boy")
 friend = character("friend", -2.85, -2.05, PINK, LEGS_P, SKIN, "Cheerful Grin.png", "RedHair")
 
 # ---------- lights + camera ----------
@@ -257,9 +259,9 @@ bpy.ops.object.light_add(type="AREA", location=(0, -9, 6))
 fill = bpy.context.object; fill.data.energy = 110; fill.data.size = 7
 fill.rotation_euler = (math.radians(72), 0, 0)
 
-bpy.ops.object.empty_add(location=(0.1, 0.4, 3.0))
+bpy.ops.object.empty_add(location=(0.1, 0.4, 2.55))
 target = bpy.context.object
-bpy.ops.object.camera_add(location=(-1.1, -16.8, 5.4))
+bpy.ops.object.camera_add(location=(-1.1, -16.2, 4.9))
 cam = bpy.context.object; sc.camera = cam; cam.data.lens = 34
 con = cam.constraints.new("TRACK_TO"); con.target = target
 con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
@@ -306,7 +308,7 @@ for f in range(1, FRAMES + 1, 4):
         for k in ("armL", "armR"):
             parts[k].keyframe_insert("rotation_euler", frame=f)
     # camera slow push + drift (never static)
-    cam.location = (-1.1 + t * 0.18, -16.8 + t * 0.38, 5.4 + math.sin(t * 0.7) * 0.22)
+    cam.location = (-1.1 + t * 0.18, -16.2 + t * 0.38, 4.9 + math.sin(t * 0.7) * 0.22)
     cam.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
         s.location.z = Z0.setdefault(s.name, s.location.z) + math.sin(t * 2.4 + i) * 0.10
