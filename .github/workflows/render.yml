@@ -7,6 +7,9 @@ on:
     inputs:
       frames: { description: "frames (192=8s@24fps)", default: "192" }
       still: { description: "1=stills only", default: "0" }
+concurrency:
+  group: render
+  cancel-in-progress: true
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -28,11 +31,12 @@ jobs:
       - name: Render scene (EEVEE, real assets)
         env: { FRAMES: "${{ inputs.frames || '192' }}", STILL: "${{ inputs.still || '0' }}" }
         run: |
+          if grep -q still .github/trigger-render.txt 2>/dev/null; then export STILL=1; fi
           if [ "$STILL" = "1" ]; then export STILL=1; else unset STILL; fi
           time ~/blender/blender -b --factory-startup --python-exit-code 1 --python src/scene_waterfall.py
           ls -lh out/ out/frames/ 2>/dev/null | head -30
       - name: Overlay text + mux mp4
-        if: ${{ inputs.still != '1' }}
+        if: ${{ inputs.still != '1' && !contains(github.event.head_commit.message, '[still]') }}
         run: |
           python3 scripts/overlay.py 'out/frames/f*.png'
           ffmpeg -y -framerate 24 -i out/frames/f%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo \
@@ -42,7 +46,7 @@ jobs:
           cp out/frames/f0132.png out/still-5.5s.png
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/whoalab-roblox-upward-waterfall-8s.mp4
       - name: Overlay stills
-        if: ${{ inputs.still == '1' }}
+        if: ${{ inputs.still == '1' || contains(github.event.head_commit.message, '[still]') }}
         run: python3 scripts/overlay.py 'out/still-*.png'
       - uses: actions/upload-artifact@v4
         with:

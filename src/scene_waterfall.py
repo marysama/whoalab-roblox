@@ -185,71 +185,98 @@ for i, loc in enumerate([(-4.2, 4.5, 8.3), (0.4, 5.0, 9.0), (4.8, 4.8, 8.6), (-1
     clouds.append(grp)
 ball("sun", (-4.9, 5.5, 9.3), (0.85, 0.3, 0.85), SUNM)
 
-# ---------- characters (R6 blocky) with real HD faces + GLB hair ----------
+# ---------- characters: REAL starter rigs from Drive pack ----------
+# Provenance: Drive ASSET ROBLOX VIDEO / starter-rigs / Roblox Starter Rigs v1.2.zip
+#   -> Rigs/Starter_Boy_Rig.blend (hero), Rigs/Starter_Girl_Rig.blend (friend)
+# Faces: starter-rigs / Roblox HD Faces. No procedural box characters.
 FACES = os.path.join(ROOT, "assets/roblox/starter-rigs/faces/Roblox HD Faces")
-GLB = os.path.join(ROOT, "assets/roblox/old-roblox-items/source/Old Roblox Items/Old Roblox Items.glb")
+RIGS = os.path.join(ROOT, "assets/roblox/starter-rigs/rigs")
 
-def import_hair(want_name):
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=GLB)
-    imported = [o for o in bpy.data.objects if o not in before]
-    print("GLB imported:", [o.name for o in imported])
-    keep = next((o for o in imported if o.name.strip().startswith(want_name)), None)
-    for o in imported:
-        if o is not keep: bpy.data.objects.remove(o, do_unlink=True)
-    return keep
-
-def fit_hair(hair, head_center, head_w=1.02):
+def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18):
+    path = os.path.join(RIGS, blend_file)
+    with bpy.data.libraries.load(path) as (data_from, data_to):
+        data_to.objects = list(data_from.objects)
+    objs = [o for o in data_to.objects if o is not None]
+    print("RIG", name, "objects:", [(o.name, o.type) for o in objs])
+    keep = []
+    for o in objs:
+        if o.type in ("CAMERA", "LIGHT"):
+            bpy.data.objects.remove(o, do_unlink=True); continue
+        bpy.context.scene.collection.objects.link(o)
+        keep.append(o)
+    arm = next((o for o in keep if o.type == "ARMATURE"), None)
+    if arm:
+        print("RIG", name, "bones:", [b.name for b in arm.data.bones])
+        arm.hide_render = True
+    for o in keep:
+        if o.type not in ("MESH", "ARMATURE"):
+            o.hide_render = True
     bpy.context.view_layer.update()
-    corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
-    mn = Vector(map(min, zip(*corners))); mx = Vector(map(max, zip(*corners)))
-    size = mx - mn
-    k = min((head_w * 1.22) / max(size.x, 0.001), 0.95 / max(size.z, 0.001))
-    hair.scale = tuple(s * k for s in hair.scale)
+    # world bbox of meshes
+    pts = []
+    for o in keep:
+        if o.type == "MESH":
+            pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
+    mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
+    h = max(mx.z - mn.z, 0.001)
+    k = target_h / h
+    bpy.ops.object.empty_add(location=(x, y, 0))
+    root = bpy.context.object; root.name = name + "_root"
+    root.rotation_euler = (0, 0, math.radians(yaw_deg))
+    for o in keep:
+        if o.parent is None:
+            mw = o.matrix_world.copy()
+            o.parent = root
+            o.matrix_parent_inverse = root.matrix_world.inverted()
+            o.matrix_world = mw
+    # scale about feet center: shift children so bbox center x/y at origin, feet z=0, then scale root
+    cx, cy = (mn.x + mx.x) / 2, (mn.y + mx.y) / 2
+    for o in keep:
+        if o.parent is root:
+            o.location.x -= cx; o.location.y -= cy; o.location.z -= mn.z
+    root.scale = (k, k, k)
     bpy.context.view_layer.update()
-    corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
-    mn = Vector(map(min, zip(*corners))); mx = Vector(map(max, zip(*corners)))
-    hair.location.x += head_center[0] - (mn.x + mx.x) / 2
-    hair.location.y += head_center[1] + 0.06 - (mn.y + mx.y) / 2
-    hair.location.z += (head_center[2] - 0.62) - mn.z
-    bpy.context.view_layer.update()
-    corners = [hair.matrix_world @ Vector(c) for c in hair.bound_box]
-    print("HAIR FIT", hair.name, "scale", tuple(hair.scale), "bbox",
-          tuple(map(min, zip(*corners))), tuple(map(max, zip(*corners))), "head", head_center)
-    return hair
-
-def character(name, x, y, shirt, legs, skin, face_file, hair_name, scale=1.0):
-    parts = {}
-    parts["legL"] = box(name + "_legL", (x - 0.27 * scale, y, 0.52 * scale), (0.46, 0.5, 1.04), legs, 0.05)
-    parts["legR"] = box(name + "_legR", (x + 0.27 * scale, y, 0.52 * scale), (0.46, 0.5, 1.04), legs, 0.05)
-    parts["torso"] = box(name + "_torso", (x, y, 1.62 * scale), (1.16, 0.58, 1.16), shirt, 0.06)
-    # arms pivot at shoulder: origin shifted via geometry translate
-    for side, sx in (("armL", -1), ("armR", 1)):
-        arm = box(name + "_" + side, (x + sx * 0.82 * scale, y, 2.12 * scale), (0.44, 0.5, 1.1), skin, 0.06)
-        arm.data.transform(__import__("mathutils").Matrix.Translation((0, 0, -0.5 * scale)))
-        parts[side] = arm
-    parts["head"] = box(name + "_head", (x, y, 2.72 * scale), (1.02, 0.92, 0.98), skin, 0.09)
-    bpy.ops.mesh.primitive_plane_add(location=(x, y - 0.475 * scale, 2.72 * scale))
+    pts = []
+    for o in keep:
+        if o.type == "MESH":
+            pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
+    mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
+    print("RIG", name, "final bbox", tuple(mn), tuple(mx))
+    # HD face plane on front of head area (top of bbox, facing camera -Y, yawed with root)
+    head_z = mx.z - target_h * 0.16
+    bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
-    face.rotation_euler = (math.radians(90), 0, math.radians(180))
-    face.scale = (0.80 * scale, 0.76 * scale, 1)
+    face.rotation_euler = (math.radians(90), 0, math.radians(180 + yaw_deg))
+    fw = min((mx.x - mn.x) * 0.34, 0.62)
+    face.scale = (fw, fw * 0.92, 1)
+    # push face to front surface along facing dir
+    fx = math.sin(math.radians(yaw_deg)); fy = -math.cos(math.radians(yaw_deg))
+    depth = (mx.y - mn.y) / 2 + 0.03
+    face.location = (x + fx * depth * 0.55, y + fy * depth * 0.55, head_z)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
-    parts["face"] = face
-    hair = import_hair(hair_name)
-    if hair:
-        hair.name = name + "_hair"
-        hair.data.materials.clear()
-        hair.data.materials.append(mat(name + "_hairmat",
-            (0.55, 0.28, 0.10) if "Bacon" in hair_name else (0.30, 0.16, 0.08), 0.42))
-        fit_hair(hair, (x, y, 2.72 * scale + 0.49 * scale))
-        parts["hair"] = hair
-    if scale != 1.0:
-        for o in parts.values():
-            o.scale = tuple(s * scale if o.name.endswith("_face") is False else s for s in o.scale)
-    return parts
+    face.parent = root
+    face.matrix_parent_inverse = root.matrix_world.inverted()
+    return {"root": root, "arm": arm, "objs": keep, "face": face}
 
-hero = character("hero", -1.35, -1.55, BLUE, LEGS_G, YELLOW, "Epic Face.png", "Bacon Hair Boy")
-friend = character("friend", -2.85, -2.05, PINK, LEGS_P, SKIN, "Cheerful Grin.png", "BrownHair1")
+def pose_bone(rig, keywords, euler_deg):
+    arm = rig["arm"]
+    if not arm: return None
+    for pb in arm.pose.bones:
+        n = pb.name.lower()
+        if all(kw in n for kw in keywords):
+            pb.rotation_mode = "XYZ"
+            pb.rotation_euler = tuple(math.radians(a) for a in euler_deg)
+            print("POSE", pb.name, euler_deg)
+            return pb
+    print("POSE MISS", keywords, [b.name for b in arm.pose.bones])
+    return None
+
+hero = load_rig("hero", "Starter_Boy_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=22)
+friend = load_rig("friend", "Starter_Girl_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=14)
+hero_arm = pose_bone(hero, ["arm", "r"], (-150, 0, -20)) or pose_bone(hero, ["right", "arm"], (-150, 0, -20))
+friend_arm = pose_bone(friend, ["arm", "r"], (-165, 0, -10)) or pose_bone(friend, ["right", "arm"], (-165, 0, -10))
+pose_bone(hero, ["head"], (-18, 0, 0))
+pose_bone(friend, ["head"], (-14, 0, 0))
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
@@ -293,20 +320,16 @@ for f in range(1, FRAMES + 1, 4):
     for grp in clouds:
         for c in grp:
             c.location.x += 0.0  # base stored below via offset
-    # hero: point up at fall, excited bounce; friend wave
-    hero["armR"].rotation_euler = (math.radians(-138 + math.sin(t * 3.2) * 9), 0, math.radians(-24))
-    hero["armL"].rotation_euler = (math.radians(14 + math.sin(t * 3.2 + 1) * 8), 0, math.radians(16))
-    friend["armR"].rotation_euler = (math.radians(-165 + math.sin(t * 6.0) * 26), 0, math.radians(-12))
-    friend["armL"].rotation_euler = (math.radians(10), 0, math.radians(20))
-    for parts, ph in ((hero, 0.0), (friend, 1.4)):
-        bounce = abs(math.sin(t * 3.2 + ph)) * 0.07
-        for k in ("torso", "head", "face", "hair"):
-            if k in parts:
-                z0 = Z0.setdefault(parts[k].name, parts[k].location.z)
-                parts[k].location.z = z0 + bounce
-                parts[k].keyframe_insert("location", frame=f)
-        for k in ("armL", "armR"):
-            parts[k].keyframe_insert("rotation_euler", frame=f)
+    # hero point up + bounce, friend wave (real rig bones)
+    if hero_arm:
+        hero_arm.rotation_euler = (math.radians(-150 + math.sin(t * 3.2) * 10), 0, math.radians(-20))
+        hero_arm.keyframe_insert("rotation_euler", frame=f)
+    if friend_arm:
+        friend_arm.rotation_euler = (math.radians(-165 + math.sin(t * 6.0) * 24), 0, math.radians(-10))
+        friend_arm.keyframe_insert("rotation_euler", frame=f)
+    for rig, ph in ((hero, 0.0), (friend, 1.4)):
+        rig["root"].location.z = abs(math.sin(t * 3.2 + ph)) * 0.08
+        rig["root"].keyframe_insert("location", frame=f)
     # camera slow push + drift (never static)
     cam.location = (-1.1 + t * 0.18, -16.2 + t * 0.38, 4.9 + math.sin(t * 0.7) * 0.22)
     cam.keyframe_insert("location", frame=f)
