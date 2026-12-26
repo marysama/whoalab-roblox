@@ -35,8 +35,8 @@ os.makedirs(os.path.dirname(sc.render.filepath), exist_ok=True)
 sc.view_settings.view_transform = "Standard"
 world = bpy.data.worlds.new("W"); sc.world = world
 world.use_nodes = True
-world.node_tree.nodes["Background"].inputs[0].default_value = (0.36, 0.66, 0.98, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.62
+world.node_tree.nodes["Background"].inputs[0].default_value = (0.22, 0.60, 1.0, 1)
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.78
 
 def mat(name, rgb, rough=0.38, alpha=1.0, emit=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -186,6 +186,61 @@ for i, loc in enumerate([(-4.2, 4.5, 8.3), (0.4, 5.0, 9.0), (4.8, 4.8, 8.6), (-1
     clouds.append(grp)
 ball("sun", (-4.9, 5.5, 9.3), (0.85, 0.3, 0.85), SUNM)
 
+
+# ---------- obby dressing: path, checkpoint, trees, platforms, flowers ----------
+RED = mat("obby_red", (0.95, 0.16, 0.20), 0.42)
+CYANM = mat("obby_cyan", (0.05, 0.75, 0.95), 0.42)
+PURPLEM = mat("obby_purple", (0.55, 0.25, 0.95), 0.42)
+YELLOWM = mat("obby_yellow", (1.0, 0.78, 0.08), 0.42)
+DARKG = mat("shadow_blob", (0.05, 0.42, 0.14), 0.7)
+# checker path toward pool
+for i in range(7):
+    box(f"path{i}", (-3.6 + i * 0.92, -3.55 + i * 0.30, 0.055), (0.86, 0.86, 0.11),
+        YELLOWM if i % 2 == 0 else ORANGE, bevel=0.045, rot=(0, 0, math.radians(18)))
+# foreground obby blocks (fill bottom corners, clear of caption centre)
+for i, (x, m) in enumerate([(-4.7, RED), (-3.55, CYANM), (3.9, PURPLEM), (5.0, YELLOWM)]):
+    box(f"fgblock{i}", (x, -4.55, 0.28), (1.05, 1.05, 0.56), m, bevel=0.07)
+    cyl(f"fgstud{i}", (x, -4.55, 0.62), 0.20, 0.13, m, verts=14)
+# checkpoint arch, left background
+for sx in (-5.15, -3.35):
+    box("arch_post", (sx, 2.9, 1.55), (0.42, 0.42, 3.1), RED, bevel=0.05)
+box("arch_top", (-4.25, 2.9, 3.28), (2.25, 0.46, 0.48), YELLOWM, bevel=0.06)
+for i in range(5):
+    box(f"arch_sq{i}", (-5.0 + i * 0.38, 2.64, 3.28), (0.30, 0.06, 0.34), WHITE if i % 2 else mat("chk", (0.08,0.08,0.12), 0.5), bevel=0.01)
+# blocky trees scattered with scene logic (edges, plateau, background)
+def block_tree(x, y, z, sc_):
+    cyl("tree_trunk", (x, y, z + 0.55 * sc_), 0.16 * sc_, 1.1 * sc_, TRUNK, verts=10)
+    for dx, dy, dz, ss in [(0,0,1.55,1.15),(-0.55,0,1.2,0.8),(0.55,0.1,1.25,0.85),(0,-0.4,1.3,0.75)]:
+        box("tree_leaf", (x + dx*sc_, y + dy*sc_, z + dz*sc_), (ss*sc_, ss*sc_, ss*sc_), LEAF, bevel=0.14*sc_)
+block_tree(-5.6, 0.9, 0, 1.15)
+block_tree(5.7, -0.4, 0, 1.0)
+block_tree(-1.9, 3.4, 0, 0.9)
+# distant plastic mountains
+for i, (x, h, m) in enumerate([(-6.2, 3.4, GRAY_L), (-3.8, 2.5, CYANM), (6.4, 3.0, GRAY)]):
+    bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.7, radius2=0.0, depth=h,
+                                    location=(x, 5.2, h/2), rotation=(0, 0, math.radians(45)))
+    mo = bpy.context.object; mo.name = f"mountain{i}"; mo.data.materials.append(m)
+# flowers + grass tufts spread over baseplate
+FLOWER = [RED, PINK, YELLOWM, PURPLEM, WHITE]
+for i in range(26):
+    x, y = random.uniform(-6.2, 6.2), random.uniform(-4.6, 2.6)
+    if abs(x - 2.55) < 2.2 and abs(y + 0.7) < 2.2: continue
+    if -4.6 < x < 0.4 and -3.8 < y < -1.2: continue
+    cyl(f"stem{i}", (x, y, 0.16), 0.025, 0.32, GREEN_D, verts=6)
+    ball(f"flower{i}", (x, y, 0.38), (0.11, 0.11, 0.09), FLOWER[i % len(FLOWER)])
+# upward chevron arrows inside waterfall (reads FALLING UP instantly)
+arrows = []
+for i in range(5):
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.30, radius2=0.0, depth=0.55,
+                                    location=(2.55, -0.62, 0.9 + i * 1.15))
+    a = bpy.context.object; a.name = f"uparrow{i}"; a.scale = (1, 0.35, 1)
+    a.data.materials.append(mat(f"arrowm{i}", (1,1,1), 0.25, emit=0.55))
+    arrows.append((a, i * 1.15))
+# fake contact shadows under characters
+for x, y, r in [(-0.85, -2.35, 1.05), (-3.25, -2.85, 0.95)]:
+    sh = cyl("blob_shadow", (x, y, 0.045), r, 0.05, DARKG, verts=24)
+    sh.scale = (1.25, 0.72, 1)
+
 # ---------- characters: REAL starter rigs from Drive pack ----------
 # Provenance: Drive ASSET ROBLOX VIDEO / starter-rigs / Roblox Starter Rigs v1.2.zip
 #   -> Rigs/Starter_Boy_Rig.blend (hero), Rigs/Starter_Girl_Rig.blend (friend)
@@ -262,9 +317,9 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
     face.rotation_euler = (math.radians(90), 0, 0)
-    fw = 0.44
+    fw = 0.56
     face.scale = (fw, fw * 0.92, 1)
-    face.location = (x + 0.04, y - 0.58, head_z)
+    face.location = (x + 0.03, y - 0.62, head_z - target_h * 0.02)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
     return {"root": root, "arm": arm, "objs": keep, "face": face}
 
@@ -281,10 +336,12 @@ def pose_bone(rig, keywords, euler_deg):
     DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Blocky_Rig.blend", -1.35, -1.55, "Epic Face.png", yaw_deg=202, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
-friend = load_rig("friend", "Starter_Blocky_Rig.blend", -3.05, -2.15, "Cheerful Grin.png", target_h=3.15, yaw_deg=194, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
-hero_arm = pose_bone(hero, ["upperarm", "l"], (0, 0, -155))
-friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 165))
+hero = load_rig("hero", "Starter_Blocky_Rig.blend", -0.85, -2.35, "Absolutely Shocked.png", target_h=3.95, yaw_deg=196, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Blocky_Rig.blend", -3.25, -2.85, "Epic Face.png", target_h=3.55, yaw_deg=190, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
+hero_arm = pose_bone(hero, ["upperarm", "l"], (0, 0, -174))
+pose_bone(hero, ["upperarm", "r"], (0, 0, 18))
+friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 172))
+pose_bone(friend, ["upperarm", "l"], (0, 0, -168))
 pose_bone(hero, ["head"], (-18, 0, 0))
 pose_bone(friend, ["head"], (-14, 0, 0))
 
@@ -303,32 +360,32 @@ def add_hair(rig, want, x, y, top_z, color):
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
-    k = 1.02 / max(mx.x - mn.x, 0.001)
+    k = 0.94 / max(mx.x - mn.x, 0.001)
     keep.scale = tuple(v * k for v in keep.scale)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
     keep.location.x += x - (mn.x + mx.x) / 2
     keep.location.y += (y + 0.05) - (mn.y + mx.y) / 2
-    keep.location.z += (top_z - 0.28) - mn.z
+    keep.location.z += (top_z - 0.46) - mn.z
     rig.setdefault("extra", []).append(keep)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     DEBUG.append(f"HAIR {want} bbox {tuple(map(min, zip(*pts)))} {tuple(map(max, zip(*pts)))}")
-add_hair(hero, "Bacon Hair Boy", -1.35, -1.55, 3.35, (0.55, 0.28, 0.10))
-add_hair(friend, "BrownHair1", -3.05, -2.15, 3.15, (0.16, 0.08, 0.05))
+add_hair(hero, "Bacon Hair Boy", -0.85, -2.35, 3.95, (0.55, 0.28, 0.10))
+add_hair(friend, "BrownHair1", -3.25, -2.85, 3.55, (0.16, 0.08, 0.05))
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
-sun = bpy.context.object; sun.data.energy = 4.2
+sun = bpy.context.object; sun.data.energy = 5.0
 sun.rotation_euler = (math.radians(52), math.radians(8), math.radians(-32))
 bpy.ops.object.light_add(type="AREA", location=(0, -9, 6))
-fill = bpy.context.object; fill.data.energy = 110; fill.data.size = 7
+fill = bpy.context.object; fill.data.energy = 150; fill.data.size = 7
 fill.rotation_euler = (math.radians(72), 0, 0)
 
-bpy.ops.object.empty_add(location=(0.1, 0.4, 2.55))
+bpy.ops.object.empty_add(location=(0.15, 0.2, 2.75))
 target = bpy.context.object
-bpy.ops.object.camera_add(location=(-1.1, -16.2, 4.9))
+bpy.ops.object.camera_add(location=(-0.9, -13.4, 4.35))
 cam = bpy.context.object; sc.camera = cam; cam.data.lens = 34
 con = cam.constraints.new("TRACK_TO"); con.target = target
 con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
@@ -349,6 +406,9 @@ for f in range(1, FRAMES + 1, 4):
     for s, off in streaks:
         s.location.z = 0.45 + ((off + t * 3.4) % 5.6)
         s.keyframe_insert("location", frame=f)
+    for a, off in arrows:
+        a.location.z = 0.85 + ((off + t * 2.3) % 5.4)
+        a.keyframe_insert("location", frame=f)
     for i, r in enumerate(rings):
         ph = ((t * 0.55 + i / 3) % 1.0)
         r.scale = (0.55 + ph * 1.15,) * 2 + (1,)
@@ -362,10 +422,10 @@ for f in range(1, FRAMES + 1, 4):
             c.location.x += 0.0  # base stored below via offset
     # hero point up + bounce, friend wave (real rig bones)
     if hero_arm:
-        hero_arm.rotation_euler = (0, 0, math.radians(-155 + math.sin(t * 3.2) * 10))
+        hero_arm.rotation_euler = (0, 0, math.radians(-174 + math.sin(t * 3.2) * 7))
         hero_arm.keyframe_insert("rotation_euler", frame=f)
     if friend_arm:
-        friend_arm.rotation_euler = (0, 0, math.radians(165 + math.sin(t * 6.0) * 24))
+        friend_arm.rotation_euler = (0, 0, math.radians(172 + math.sin(t * 6.0) * 10))
         friend_arm.keyframe_insert("rotation_euler", frame=f)
     for rig, ph in ((hero, 0.0), (friend, 1.4)):
         bz = abs(math.sin(t * 3.2 + ph)) * 0.08
@@ -375,7 +435,7 @@ for f in range(1, FRAMES + 1, 4):
             o.location.z = Z0.setdefault(o.name, o.location.z) + bz
             o.keyframe_insert("location", frame=f)
     # camera slow push + drift (never static)
-    cam.location = (-1.1 + t * 0.18, -16.2 + t * 0.38, 4.9 + math.sin(t * 0.7) * 0.22)
+    cam.location = (-0.9 + t * 0.16, -13.4 + t * 0.34, 4.35 + math.sin(t * 0.7) * 0.20)
     cam.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
         s.location.z = Z0.setdefault(s.name, s.location.z) + math.sin(t * 2.4 + i) * 0.10
