@@ -331,7 +331,7 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     face.rotation_euler = (math.radians(90), 0, 0)
     fw = 0.70
     face.scale = (fw, fw * 0.92, 1)
-    face.location = (x + 0.03, y - 0.66, head_z - target_h * 0.02)
+    face.location = (x + 0.03, y - 0.66, head_z + target_h * 0.035)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
     return {"root": root, "arm": arm, "objs": keep, "face": face}
 
@@ -516,7 +516,7 @@ for f in range(1, FRAMES + 1, 4):
             o.keyframe_insert("location", frame=f)
     # camera: 3 fast-cut shots, never static, faces big (snx-style numbers)
     if f < 61:      # shot 1 close on faces, dolly-in
-        cam.location = (-1.15 + t*0.10, -13.4 + t*0.55, 3.85 + math.sin(t*1.4)*0.10)
+        cam.location = (-1.45 + t*0.10, -13.4 + t*0.55, 3.85 + math.sin(t*1.4)*0.10)
         target.location = (-0.55, -1.2, 2.70)
     elif f < 121:   # shot 2 whip to waterfall wide
         u = t - 2.5
@@ -524,7 +524,7 @@ for f in range(1, FRAMES + 1, 4):
         target.location = (1.15, 0.1, 3.15)
     else:           # shot 3 crash push back to faces
         u = t - 5.0
-        cam.location = (-1.35 + u*0.16, -14.0 + u*0.85, 3.95 - u*0.12)
+        cam.location = (-1.60 + u*0.16, -14.0 + u*0.85, 3.95 - u*0.12)
         target.location = (-0.55, -1.2, 2.75)
     cam.keyframe_insert("location", frame=f)
     target.keyframe_insert("location", frame=f)
