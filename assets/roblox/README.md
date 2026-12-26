@@ -8,4 +8,4 @@ Subset seperlunya WhoaLab dari Drive ASSET ROBLOX VIDEO (user link 25 Des 2026):
 - starter-rigs/faces/Roblox HD Faces/*.png <- Drive starter-rigs/Roblox HD Faces
 - old-roblox-items/ <- Drive old-roblox-items (hair meshes, cadangan)
 - vfx_kenney_particle_pack/ <- Drive vfx_kenney_particle_pack (Kenney CC0)
-Karakter scene blocky (src/scene_blocky.py) memakai Starter_Blocky_Rig.blend asli di atas (2 instance, warna beda), wajah HD Absolutely Shocked + Epic Face, hair Bacon Hair Boy + BrownHair1 dari Old Roblox Items.glb. Rig Boy/Girl R15 smooth ditolak user 26 Des 2026 ("jelek robloxnya"), tidak dipakai di scene blocky. Environment obby prosedural Blender (bukan asset eksternal).
+Karakter scene blocky (src/scene_blocky.py) memakai Starter_Blocky_Rig.blend asli di atas (2 instance, warna beda), wajah HD Epic Face + Crazy Happy, hair Bacon Hair Boy + BrownHair1 dari Old Roblox Items.glb. Rig Boy/Girl R15 smooth ditolak user 26 Des 2026 ("jelek robloxnya"), tidak dipakai di scene blocky. Environment obby prosedural Blender (bukan asset eksternal).

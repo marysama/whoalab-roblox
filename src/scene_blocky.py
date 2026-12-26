@@ -36,7 +36,7 @@ sc.view_settings.view_transform = "Standard"
 world = bpy.data.worlds.new("W"); sc.world = world
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs[0].default_value = (0.22, 0.60, 1.0, 1)
-world.node_tree.nodes["Background"].inputs[1].default_value = 0.78
+world.node_tree.nodes["Background"].inputs[1].default_value = 0.62
 
 def mat(name, rgb, rough=0.38, alpha=1.0, emit=0.0):
     m = bpy.data.materials.new(name); m.use_nodes = True
@@ -91,7 +91,7 @@ def ball(name, loc, scale, material):
     return o
 
 # ---------- materials ----------
-GREEN = mat("baseplate", (0.16, 0.72, 0.22), 0.5)
+GREEN = mat("baseplate", (0.07, 0.62, 0.16), 0.5)
 GREEN_D = mat("grass_dark", (0.10, 0.55, 0.18), 0.55)
 GRAY = mat("cliff", (0.42, 0.45, 0.52), 0.6)
 GRAY_L = mat("cliff_l", (0.55, 0.58, 0.65), 0.6)
@@ -104,7 +104,7 @@ YELLOW = mat("skin_y", (0.98, 0.80, 0.10), 0.4)
 SKIN = mat("skin", (0.98, 0.76, 0.55), 0.45)
 BLUE = mat("shirt_blue", (0.05, 0.35, 0.95), 0.45)
 PINK = mat("shirt_pink", (0.98, 0.30, 0.55), 0.45)
-LEGS_G = mat("legs_green", (0.25, 0.75, 0.30), 0.5)
+LEGS_G = mat("legs_green", (0.10, 0.68, 0.22), 0.5)
 LEGS_P = mat("legs_purple", (0.48, 0.20, 0.85), 0.5)
 ORANGE = mat("obby_orange", (0.98, 0.55, 0.10), 0.45)
 TRUNK = mat("trunk", (0.42, 0.24, 0.10), 0.65)
@@ -212,8 +212,8 @@ def block_tree(x, y, z, sc_):
     cyl("tree_trunk", (x, y, z + 0.55 * sc_), 0.16 * sc_, 1.1 * sc_, TRUNK, verts=10)
     for dx, dy, dz, ss in [(0,0,1.55,1.15),(-0.55,0,1.2,0.8),(0.55,0.1,1.25,0.85),(0,-0.4,1.3,0.75)]:
         box("tree_leaf", (x + dx*sc_, y + dy*sc_, z + dz*sc_), (ss*sc_, ss*sc_, ss*sc_), LEAF, bevel=0.14*sc_)
-block_tree(-5.6, 0.9, 0, 1.15)
-block_tree(5.7, -0.4, 0, 1.0)
+block_tree(-4.9, 1.7, 0, 1.25)
+block_tree(5.4, 1.4, 0, 1.1)
 block_tree(-1.9, 3.4, 0, 0.9)
 # distant plastic mountains
 for i, (x, h, m) in enumerate([(-6.2, 3.4, GRAY_L), (-3.8, 2.5, CYANM), (6.4, 3.0, GRAY)]):
@@ -231,13 +231,13 @@ for i in range(26):
 # upward chevron arrows inside waterfall (reads FALLING UP instantly)
 arrows = []
 for i in range(5):
-    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.30, radius2=0.0, depth=0.55,
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.21, radius2=0.0, depth=0.42,
                                     location=(2.55, -0.62, 0.9 + i * 1.15))
     a = bpy.context.object; a.name = f"uparrow{i}"; a.scale = (1, 0.35, 1)
-    a.data.materials.append(mat(f"arrowm{i}", (1,1,1), 0.25, emit=0.55))
+    a.data.materials.append(mat(f"arrowm{i}", (1,1,1), 0.25, emit=0.22))
     arrows.append((a, i * 1.15))
 # fake contact shadows under characters
-for x, y, r in [(-0.85, -2.35, 1.05), (-3.25, -2.85, 0.95)]:
+for x, y, r in [(-0.75, -2.35, 1.05), (-2.95, -2.85, 0.95)]:
     sh = cyl("blob_shadow", (x, y, 0.045), r, 0.05, DARKG, verts=24)
     sh.scale = (1.25, 0.72, 1)
 
@@ -336,10 +336,10 @@ def pose_bone(rig, keywords, euler_deg):
     DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Blocky_Rig.blend", -0.85, -2.35, "Absolutely Shocked.png", target_h=3.95, yaw_deg=196, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
-friend = load_rig("friend", "Starter_Blocky_Rig.blend", -3.25, -2.85, "Epic Face.png", target_h=3.55, yaw_deg=190, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
+hero = load_rig("hero", "Starter_Blocky_Rig.blend", -0.75, -2.35, "Epic Face.png", target_h=3.95, yaw_deg=196, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Blocky_Rig.blend", -2.95, -2.85, "Crazy Happy.png", target_h=3.55, yaw_deg=190, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
 hero_arm = pose_bone(hero, ["upperarm", "l"], (0, 0, -174))
-pose_bone(hero, ["upperarm", "r"], (0, 0, 18))
+pose_bone(hero, ["upperarm", "r"], (0, 0, 6))
 friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 172))
 pose_bone(friend, ["upperarm", "l"], (0, 0, -168))
 pose_bone(hero, ["head"], (-18, 0, 0))
@@ -360,20 +360,20 @@ def add_hair(rig, want, x, y, top_z, color):
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
-    k = 0.94 / max(mx.x - mn.x, 0.001)
+    k = 1.10 / max(mx.x - mn.x, 0.001)
     keep.scale = tuple(v * k for v in keep.scale)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
     keep.location.x += x - (mn.x + mx.x) / 2
     keep.location.y += (y + 0.05) - (mn.y + mx.y) / 2
-    keep.location.z += (top_z - 0.46) - mn.z
+    keep.location.z += (top_z - 0.30) - mn.z
     rig.setdefault("extra", []).append(keep)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     DEBUG.append(f"HAIR {want} bbox {tuple(map(min, zip(*pts)))} {tuple(map(max, zip(*pts)))}")
-add_hair(hero, "Bacon Hair Boy", -0.85, -2.35, 3.95, (0.55, 0.28, 0.10))
-add_hair(friend, "BrownHair1", -3.25, -2.85, 3.55, (0.16, 0.08, 0.05))
+add_hair(hero, "Bacon Hair Boy", -0.75, -2.35, 3.95, (0.55, 0.28, 0.10))
+add_hair(friend, "BrownHair1", -2.95, -2.85, 3.55, (0.16, 0.08, 0.05))
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
@@ -385,7 +385,7 @@ fill.rotation_euler = (math.radians(72), 0, 0)
 
 bpy.ops.object.empty_add(location=(0.15, 0.2, 2.75))
 target = bpy.context.object
-bpy.ops.object.camera_add(location=(-0.9, -13.4, 4.35))
+bpy.ops.object.camera_add(location=(-0.7, -15.2, 4.55))
 cam = bpy.context.object; sc.camera = cam; cam.data.lens = 34
 con = cam.constraints.new("TRACK_TO"); con.target = target
 con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
@@ -435,7 +435,7 @@ for f in range(1, FRAMES + 1, 4):
             o.location.z = Z0.setdefault(o.name, o.location.z) + bz
             o.keyframe_insert("location", frame=f)
     # camera slow push + drift (never static)
-    cam.location = (-0.9 + t * 0.16, -13.4 + t * 0.34, 4.35 + math.sin(t * 0.7) * 0.20)
+    cam.location = (-0.7 + t * 0.16, -15.2 + t * 0.36, 4.55 + math.sin(t * 0.7) * 0.20)
     cam.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
         s.location.z = Z0.setdefault(s.name, s.location.z) + math.sin(t * 2.4 + i) * 0.10
