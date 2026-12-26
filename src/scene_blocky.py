@@ -195,7 +195,7 @@ YELLOWM = mat("obby_yellow", (1.0, 0.78, 0.08), 0.42)
 DARKG = mat("shadow_blob", (0.05, 0.42, 0.14), 0.7)
 # checker path toward pool
 for i in range(7):
-    box(f"path{i}", (-3.6 + i * 0.92, -3.55 + i * 0.30, 0.055), (0.86, 0.86, 0.11),
+    box(f"path{i}", (-3.6 + i * 0.92, -0.75 + i * 0.22, 0.055), (0.86, 0.86, 0.11),
         YELLOWM if i % 2 == 0 else ORANGE, bevel=0.045, rot=(0, 0, math.radians(18)))
 # foreground obby blocks (fill bottom corners, clear of caption centre)
 for i, (x, m) in enumerate([(-4.7, RED), (-3.55, CYANM), (3.9, PURPLEM), (5.0, YELLOWM)]):
@@ -214,7 +214,8 @@ def block_tree(x, y, z, sc_):
         box("tree_leaf", (x + dx*sc_, y + dy*sc_, z + dz*sc_), (ss*sc_, ss*sc_, ss*sc_), LEAF, bevel=0.14*sc_)
 block_tree(-4.9, 1.7, 0, 1.25)
 block_tree(5.4, 1.4, 0, 1.1)
-block_tree(-1.9, 3.4, 0, 0.9)
+block_tree(0.95, 3.1, 0, 0.95)
+block_tree(-4.7, 3.3, 0, 1.05)
 # distant plastic mountains
 for i, (x, h, m) in enumerate([(-6.2, 3.4, GRAY_L), (-3.8, 2.5, CYANM), (6.4, 3.0, GRAY)]):
     bpy.ops.mesh.primitive_cone_add(vertices=4, radius1=1.7, radius2=0.0, depth=h,
@@ -234,10 +235,10 @@ for i in range(5):
     bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=0.21, radius2=0.0, depth=0.42,
                                     location=(2.55, -0.62, 0.9 + i * 1.15))
     a = bpy.context.object; a.name = f"uparrow{i}"; a.scale = (1, 0.35, 1)
-    a.data.materials.append(mat(f"arrowm{i}", (1,1,1), 0.25, emit=0.22))
+    a.data.materials.append(mat(f"arrowm{i}", (0.78,0.96,1.0), 0.25, alpha=0.85, emit=0.18))
     arrows.append((a, i * 1.15))
 # fake contact shadows under characters
-for x, y, r in [(-0.75, -2.35, 1.05), (-2.95, -2.85, 0.95)]:
+for x, y, r in [(-0.55, -2.35, 1.05), (-2.72, -2.85, 0.95)]:
     sh = cyl("blob_shadow", (x, y, 0.045), r, 0.05, DARKG, verts=24)
     sh.scale = (1.25, 0.72, 1)
 
@@ -336,8 +337,8 @@ def pose_bone(rig, keywords, euler_deg):
     DEBUG.append(f"POSE MISS {keywords}")
     return None
 
-hero = load_rig("hero", "Starter_Blocky_Rig.blend", -0.75, -2.35, "Epic Face.png", target_h=3.95, yaw_deg=196, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
-friend = load_rig("friend", "Starter_Blocky_Rig.blend", -2.95, -2.85, "Crazy Happy.png", target_h=3.55, yaw_deg=190, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
+hero = load_rig("hero", "Starter_Blocky_Rig.blend", -0.55, -2.35, "Epic Face.png", target_h=3.95, yaw_deg=196, shirt=BLUE, legs=LEGS_G, skin=YELLOW, hair_c=(0.55,0.28,0.10))
+friend = load_rig("friend", "Starter_Blocky_Rig.blend", -2.72, -2.85, "Crazy Happy.png", target_h=3.55, yaw_deg=190, shirt=PINK, legs=LEGS_P, skin=mat("skin2", (0.96, 0.62, 0.38), 0.45), hair_c=(0.16,0.08,0.05))
 hero_arm = pose_bone(hero, ["upperarm", "l"], (0, 0, -174))
 pose_bone(hero, ["upperarm", "r"], (0, 0, 6))
 friend_arm = pose_bone(friend, ["upperarm", "r"], (0, 0, 172))
@@ -347,7 +348,7 @@ pose_bone(friend, ["head"], (-14, 0, 0))
 
 
 GLB = os.path.join(ROOT, "assets/roblox/old-roblox-items/source/Old Roblox Items/Old Roblox Items.glb")
-def add_hair(rig, want, x, y, top_z, color):
+def add_hair(rig, want, x, y, top_z, color, width=1.10, seat=0.30):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=GLB)
     imported = [o for o in bpy.data.objects if o not in before]
@@ -360,20 +361,20 @@ def add_hair(rig, want, x, y, top_z, color):
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
-    k = 1.10 / max(mx.x - mn.x, 0.001)
+    k = width / max(mx.x - mn.x, 0.001)
     keep.scale = tuple(v * k for v in keep.scale)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
     keep.location.x += x - (mn.x + mx.x) / 2
     keep.location.y += (y + 0.05) - (mn.y + mx.y) / 2
-    keep.location.z += (top_z - 0.30) - mn.z
+    keep.location.z += (top_z - seat) - mn.z
     rig.setdefault("extra", []).append(keep)
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     DEBUG.append(f"HAIR {want} bbox {tuple(map(min, zip(*pts)))} {tuple(map(max, zip(*pts)))}")
-add_hair(hero, "Bacon Hair Boy", -0.75, -2.35, 3.95, (0.55, 0.28, 0.10))
-add_hair(friend, "BrownHair1", -2.95, -2.85, 3.55, (0.16, 0.08, 0.05))
+add_hair(hero, "Bacon Hair Boy", -0.55, -2.35, 3.95, (0.55, 0.28, 0.10), width=1.30, seat=0.20)
+add_hair(friend, "BrownHair1", -2.72, -2.85, 3.55, (0.16, 0.08, 0.05), width=1.05, seat=0.34)
 
 # ---------- lights + camera ----------
 bpy.ops.object.light_add(type="SUN", location=(-6, -4, 12))
