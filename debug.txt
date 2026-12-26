@@ -1,0 +1,58 @@
+RIG hero objects: [('Woman Head', 'MESH'), ('Torso', 'MESH'), ('Right Leg', 'MESH'), ('Right Arm', 'MESH'), ('Plane.008', 'MESH'), ('Plane.007', 'MESH'), ('Plane.006', 'MESH'), ('Plane.005', 'MESH'), ('Plane.004', 'MESH'), ('Plane.003', 'MESH'), ('Plane.002', 'MESH'), ('Plane.001', 'MESH'), ('Plane', 'MESH'), ('Man Head', 'MESH'), ('Left Leg', 'MESH'), ('Left Arm', 'MESH'), ('Head', 'MESH'), ('Gear.001', 'MESH'), ('Cube.005', 'MESH'), ('Cube.004', 'MESH'), ('Cube.003', 'MESH'), ('Cube.002', 'MESH'), ('Cube.001', 'MESH'), ('Cube', 'MESH'), ('Circle.009', 'MESH'), ('Circle.006', 'MESH'), ('Circle.005', 'MESH'), ('Circle.004', 'MESH'), ('Circle.003', 'MESH'), ('Circle.002', 'MESH'), ('Circle.001', 'MESH'), ('Circle', 'MESH'), ('Blocky Rig', 'ARMATURE')]
+RIG hero bones: ['IkFoot.R.001', 'Master', 'FlipBone', 'Lowertorso', 'Hips', 'Upperleg.R', 'Lowerleg.R', 'Foot.R', 'Leg Settings.R', 'Upperleg.L', 'Lowerleg.L', 'Foot.L', 'Leg Settings.L', 'TorsoXHandle', 'TorsoBendy', 'Uppertorso', 'Upperarm.R', 'Lowerarm.R', 'Hand.R', 'Arm Settings.R', 'Upperarm.L', 'Lowerarm.L', 'Hand.L', 'Arm Settings.L', 'Head', 'Head Stretcher', 'Head.001', 'Settings', 'TorsoTHandle', 'IkArm.R', 'ArmPole.R', 'IkArm.R.001', 'Hand.R.001', 'IkArm.L', 'ArmPole.L', 'IkArm.L.001', 'Hand.L.001', 'IkFeet.R', 'FootPivot.R', 'Left.R', 'Right.R', 'Sider.R', 'Back.R', 'IkFoot.R', 'FootPole.R', 'IkFoot.R.002', 'Foot.R.001', 'IkFeet.L', 'FootPivot.L', 'Left.L', 'Right.L', 'Sider.L', 'Back.L', 'IkFoot.L', 'FootPole.L', 'IkFoot.L.002', 'Foot.L.001']
+CONSTRAINT hero IkFoot.R.001 [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Lowerleg.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Lowerleg.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.L [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero TorsoBendy [('Stretch To', 'STRETCH_TO'), ('Limit Scale', 'LIMIT_SCALE')]
+CONSTRAINT hero Lowerarm.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Hand.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Lowerarm.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Hand.L [('Transformation', 'TRANSFORM'), ('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Head.001 [('Stretch To', 'STRETCH_TO')]
+CONSTRAINT hero Hand.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT hero Hand.L.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT hero Left.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Right.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Back.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT hero Left.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Right.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Back.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.L.001 [('Transformation', 'TRANSFORM')]
+RIG hero raw bbox (-2.000000476837158, -0.5981663465499878, -3.7948362319184525e-07) (2.000000476837158, 0.5981680154800415, 5.101208686828613)
+RIG hero final bbox (-2.1453773975372314, -3.149031400680542, 9.978935011645262e-09) (1.0453768968582153, -1.5509661436080933, 3.950000047683716) k=0.7743262329876498
+RIG friend objects: [('Woman Head.001', 'MESH'), ('Torso.001', 'MESH'), ('Right Leg.001', 'MESH'), ('Right Arm.001', 'MESH'), ('Plane.009', 'MESH'), ('Plane.010', 'MESH'), ('Plane.011', 'MESH'), ('Plane.012', 'MESH'), ('Plane.013', 'MESH'), ('Plane.014', 'MESH'), ('Plane.015', 'MESH'), ('Plane.016', 'MESH'), ('Plane.017', 'MESH'), ('Man Head.001', 'MESH'), ('Left Leg.001', 'MESH'), ('Left Arm.001', 'MESH'), ('Head.001', 'MESH'), ('Gear.002', 'MESH'), ('Cube.006', 'MESH'), ('Cube.007', 'MESH'), ('Cube.008', 'MESH'), ('Cube.009', 'MESH'), ('Cube.010', 'MESH'), ('Cube.011', 'MESH'), ('Circle.007', 'MESH'), ('Circle.008', 'MESH'), ('Circle.010', 'MESH'), ('Circle.011', 'MESH'), ('Circle.012', 'MESH'), ('Circle.013', 'MESH'), ('Circle.014', 'MESH'), ('Circle.015', 'MESH'), ('Blocky Rig.001', 'ARMATURE')]
+RIG friend bones: ['IkFoot.R.001', 'Master', 'FlipBone', 'Lowertorso', 'Hips', 'Upperleg.R', 'Lowerleg.R', 'Foot.R', 'Leg Settings.R', 'Upperleg.L', 'Lowerleg.L', 'Foot.L', 'Leg Settings.L', 'TorsoXHandle', 'TorsoBendy', 'Uppertorso', 'Upperarm.R', 'Lowerarm.R', 'Hand.R', 'Arm Settings.R', 'Upperarm.L', 'Lowerarm.L', 'Hand.L', 'Arm Settings.L', 'Head', 'Head Stretcher', 'Head.001', 'Settings', 'TorsoTHandle', 'IkArm.R', 'ArmPole.R', 'IkArm.R.001', 'Hand.R.001', 'IkArm.L', 'ArmPole.L', 'IkArm.L.001', 'Hand.L.001', 'IkFeet.R', 'FootPivot.R', 'Left.R', 'Right.R', 'Sider.R', 'Back.R', 'IkFoot.R', 'FootPole.R', 'IkFoot.R.002', 'Foot.R.001', 'IkFeet.L', 'FootPivot.L', 'Left.L', 'Right.L', 'Sider.L', 'Back.L', 'IkFoot.L', 'FootPole.L', 'IkFoot.L.002', 'Foot.L.001']
+CONSTRAINT friend IkFoot.R.001 [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Lowerleg.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Lowerleg.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.L [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend TorsoBendy [('Stretch To', 'STRETCH_TO'), ('Limit Scale', 'LIMIT_SCALE')]
+CONSTRAINT friend Lowerarm.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Hand.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Lowerarm.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Hand.L [('Transformation', 'TRANSFORM'), ('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Head.001 [('Stretch To', 'STRETCH_TO')]
+CONSTRAINT friend Hand.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT friend Hand.L.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT friend Left.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Right.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Back.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT friend Left.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Right.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Back.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.L.001 [('Transformation', 'TRANSFORM')]
+RIG friend raw bbox (-2.000000476837158, -0.5981663465499878, -3.7948362319184525e-07) (2.000000476837158, 0.5981680154800415, 5.101208686828613)
+RIG friend final bbox (-4.151103973388672, -3.434358835220337, -3.856439789728938e-08) (-1.2888959646224976, -2.265639305114746, 3.549999952316284) k=0.6959134499002928
+POSE Upperarm.L (0, 0, -174)
+POSE Upperarm.R (0, 0, 6)
+POSE Upperarm.R (0, 0, 172)
+POSE Upperarm.L (0, 0, -168)
+POSE Head (-18, 0, 0)
+POSE Head (-14, 0, 0)
+HAIR Bacon Hair Boy bbox (-1.309999942779541, -2.9961044788360596, 3.5299999713897705) (0.2099999189376831, -1.6038953065872192, 4.553205966949463)
+HAIR BrownHair1 bbox (-3.4099998474121094, -3.5645573139190674, 3.049999713897705) (-2.0299999713897705, -2.035442590713501, 4.478270530700684)
