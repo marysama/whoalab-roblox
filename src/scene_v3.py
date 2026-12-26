@@ -329,7 +329,7 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
     face.rotation_euler = (math.radians(90), 0, 0)
-    fw = 0.88
+    fw = 0.70
     face.scale = (fw, fw * 0.92, 1)
     face.location = (x + 0.03, y - 0.66, head_z - target_h * 0.02)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
@@ -410,15 +410,15 @@ for rig, x, y, m in ((hero,-0.55,-2.35,BLUE),(friend,-2.72,-2.85,PINK)):
 def face_variant(rig, x, y, z, face_file, name):
     bpy.ops.mesh.primitive_plane_add(location=(x, y, z))
     o = bpy.context.object; o.name = name
-    o.rotation_euler = (math.radians(90), 0, 0); o.scale = (0.88, 0.81, 1)
+    o.rotation_euler = (math.radians(90), 0, 0); o.scale = (0.70, 0.64, 1)
     o.data.materials.append(tex_mat(name+"_mat", os.path.join(FACES, face_file)))
     rig.setdefault("extra", []).append(o); return o
 hero_faces = [hero["face"],
-              face_variant(hero, -0.52, -3.01, 3.28, "Absolutely Shocked.png", "hero_face_shock"),
-              face_variant(hero, -0.52, -3.01, 3.28, "Cheerful Grin.png", "hero_face_grin")]
+              face_variant(hero, -0.52, -3.01, 3.42, "Absolutely Shocked.png", "hero_face_shock"),
+              face_variant(hero, -0.52, -3.01, 3.42, "Cheerful Grin.png", "hero_face_grin")]
 friend_faces = [friend["face"],
-                face_variant(friend, -2.69, -3.51, 2.94, "Absolutely Shocked.png", "friend_face_shock"),
-                face_variant(friend, -2.69, -3.51, 2.94, "Crazy Happy.png", "friend_face_happy")]
+                face_variant(friend, -2.69, -3.51, 3.06, "Absolutely Shocked.png", "friend_face_shock"),
+                face_variant(friend, -2.69, -3.51, 3.06, "Crazy Happy.png", "friend_face_happy")]
 FACE_BEATS = [(1, 0), (49, 1), (121, 2)]  # frame -> variant index
 
 # ---------- v3: denser obby set ----------
@@ -516,16 +516,16 @@ for f in range(1, FRAMES + 1, 4):
             o.keyframe_insert("location", frame=f)
     # camera: 3 fast-cut shots, never static, faces big (snx-style numbers)
     if f < 61:      # shot 1 close on faces, dolly-in
-        cam.location = (-1.55 + t*0.10, -11.6 + t*0.55, 3.55 + math.sin(t*1.4)*0.10)
-        target.location = (-1.45, -1.2, 2.55)
+        cam.location = (-1.15 + t*0.10, -13.4 + t*0.55, 3.85 + math.sin(t*1.4)*0.10)
+        target.location = (-0.55, -1.2, 2.70)
     elif f < 121:   # shot 2 whip to waterfall wide
         u = t - 2.5
         cam.location = (0.9 - u*0.35, -14.6 + u*0.45, 4.9 + math.sin(u*1.2)*0.15)
         target.location = (1.15, 0.1, 3.15)
     else:           # shot 3 crash push back to faces
         u = t - 5.0
-        cam.location = (-1.75 + u*0.16, -12.4 + u*0.85, 3.75 - u*0.12)
-        target.location = (-1.45, -1.2, 2.60)
+        cam.location = (-1.35 + u*0.16, -14.0 + u*0.85, 3.95 - u*0.12)
+        target.location = (-0.55, -1.2, 2.75)
     cam.keyframe_insert("location", frame=f)
     target.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
