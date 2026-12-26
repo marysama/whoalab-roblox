@@ -436,7 +436,7 @@ for f in range(1, FRAMES + 1, 4):
             o.location.z = Z0.setdefault(o.name, o.location.z) + bz
             o.keyframe_insert("location", frame=f)
     # camera slow push + drift (never static)
-    cam.location = (-0.7 + t * 0.16, -15.2 + t * 0.36, 4.55 + math.sin(t * 0.7) * 0.20)
+    cam.location = (-0.7 - t * 0.04, -15.2 + t * 0.22, 4.55 + math.sin(t * 0.7) * 0.20)
     cam.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
         s.location.z = Z0.setdefault(s.name, s.location.z) + math.sin(t * 2.4 + i) * 0.10
