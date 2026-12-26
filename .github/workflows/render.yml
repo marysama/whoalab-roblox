@@ -7,8 +7,8 @@ on:
     inputs:
       frames: { description: "frames (192=8s@24fps)", default: "192" }
       still: { description: "1=stills only", default: "0" }
-      scene: { description: "scene python", default: "src/scene_blocky.py" }
-      output: { description: "output mp4 name", default: "whoalab-roblox-blocky-upward-waterfall-8s.mp4" }
+      scene: { description: "scene python", default: "src/scene_v3.py" }
+      output: { description: "output mp4 name", default: "whoalab-roblox-v3-upward-waterfall-8s.mp4" }
 concurrency:
   group: render
   cancel-in-progress: true
@@ -32,7 +32,7 @@ jobs:
           ~/blender/blender --version
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libgl1 libegl1 libxkbcommon0 fonts-dejavu-core python3-pil
       - name: Render scene (EEVEE, real assets)
-        env: { FRAMES: "${{ inputs.frames || '192' }}", STILL: "${{ inputs.still || '0' }}", SCENE: "${{ inputs.scene || 'src/scene_blocky.py' }}", OUTPUT: "${{ inputs.output || 'whoalab-roblox-blocky-upward-waterfall-8s.mp4' }}" }
+        env: { FRAMES: "${{ inputs.frames || '192' }}", STILL: "${{ inputs.still || '0' }}", SCENE: "${{ inputs.scene || 'src/scene_v3.py' }}", OUTPUT: "${{ inputs.output || 'whoalab-roblox-v3-upward-waterfall-8s.mp4' }}" }
         run: |
           if grep -q still .github/trigger-render.txt 2>/dev/null; then export STILL=1; fi
           if echo "${{ github.event.head_commit.message }}" | grep -q "\[still\]"; then export STILL=1; fi
@@ -41,7 +41,7 @@ jobs:
           ls -lh out/ out/frames/ 2>/dev/null | head -30
       - name: Overlay text + mux mp4
         if: ${{ inputs.still != '1' && !contains(github.event.head_commit.message, '[still]') }}
-        env: { OUTPUT: "${{ inputs.output || 'whoalab-roblox-blocky-upward-waterfall-8s.mp4' }}" }
+        env: { OUTPUT: "${{ inputs.output || 'whoalab-roblox-v3-upward-waterfall-8s.mp4' }}" }
         run: |
           python3 scripts/overlay.py 'out/frames/f*.png'
           ffmpeg -y -framerate 24 -i out/frames/f%04d.png -f lavfi -i anullsrc=r=44100:cl=stereo \
