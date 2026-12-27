@@ -1,0 +1,76 @@
+RIG hero objects: [('Woman Head', 'MESH'), ('Torso', 'MESH'), ('Right Leg', 'MESH'), ('Right Arm', 'MESH'), ('Plane.008', 'MESH'), ('Plane.007', 'MESH'), ('Plane.006', 'MESH'), ('Plane.005', 'MESH'), ('Plane.004', 'MESH'), ('Plane.003', 'MESH'), ('Plane.002', 'MESH'), ('Plane.001', 'MESH'), ('Plane', 'MESH'), ('Man Head', 'MESH'), ('Left Leg', 'MESH'), ('Left Arm', 'MESH'), ('Head', 'MESH'), ('Gear.001', 'MESH'), ('Cube.005', 'MESH'), ('Cube.004', 'MESH'), ('Cube.003', 'MESH'), ('Cube.002', 'MESH'), ('Cube.001', 'MESH'), ('Cube', 'MESH'), ('Circle.009', 'MESH'), ('Circle.006', 'MESH'), ('Circle.005', 'MESH'), ('Circle.004', 'MESH'), ('Circle.003', 'MESH'), ('Circle.002', 'MESH'), ('Circle.001', 'MESH'), ('Circle', 'MESH'), ('Blocky Rig', 'ARMATURE')]
+RIG hero bones: ['IkFoot.R.001', 'Master', 'FlipBone', 'Lowertorso', 'Hips', 'Upperleg.R', 'Lowerleg.R', 'Foot.R', 'Leg Settings.R', 'Upperleg.L', 'Lowerleg.L', 'Foot.L', 'Leg Settings.L', 'TorsoXHandle', 'TorsoBendy', 'Uppertorso', 'Upperarm.R', 'Lowerarm.R', 'Hand.R', 'Arm Settings.R', 'Upperarm.L', 'Lowerarm.L', 'Hand.L', 'Arm Settings.L', 'Head', 'Head Stretcher', 'Head.001', 'Settings', 'TorsoTHandle', 'IkArm.R', 'ArmPole.R', 'IkArm.R.001', 'Hand.R.001', 'IkArm.L', 'ArmPole.L', 'IkArm.L.001', 'Hand.L.001', 'IkFeet.R', 'FootPivot.R', 'Left.R', 'Right.R', 'Sider.R', 'Back.R', 'IkFoot.R', 'FootPole.R', 'IkFoot.R.002', 'Foot.R.001', 'IkFeet.L', 'FootPivot.L', 'Left.L', 'Right.L', 'Sider.L', 'Back.L', 'IkFoot.L', 'FootPole.L', 'IkFoot.L.002', 'Foot.L.001']
+CONSTRAINT hero IkFoot.R.001 [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Lowerleg.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Lowerleg.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.L [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero TorsoBendy [('Stretch To', 'STRETCH_TO'), ('Limit Scale', 'LIMIT_SCALE')]
+CONSTRAINT hero Lowerarm.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Hand.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Lowerarm.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Hand.L [('Transformation', 'TRANSFORM'), ('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT hero Head.001 [('Stretch To', 'STRETCH_TO')]
+CONSTRAINT hero Hand.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT hero Hand.L.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT hero Left.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Right.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Back.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT hero Left.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Right.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Back.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT hero Foot.L.001 [('Transformation', 'TRANSFORM')]
+RIG hero raw bbox (-2.000000476837158, -0.5981663465499878, -3.7948362319184525e-07) (2.000000476837158, 0.5981680154800415, 5.101208686828613)
+RIG hero final bbox (-1.7049190998077393, -3.032947063446045, -1.6606968245014286e-07) (1.404918909072876, -1.667050838470459, 3.8499999046325684) k=0.7547230372158105
+MESH hero Torso loc (-0.1500002145767212, -2.349998712539673, 2.2641682624816895)
+WRAP Torso hero_shirt_wrap.png bbox (-0.9564892053604126, -2.865830898284912, 1.5094454288482666) (0.6564887762069702, -1.8341666460037231, 3.0188910961151123)
+MESH hero Right Leg loc (-0.5191153287887573, -2.428457260131836, 0.7547230124473572)
+WRAP Right Leg hero_pants_wrap.png bbox (-0.9564891457557678, -2.865831136703491, 2.0539864920010587e-07) (-0.08174152672290802, -1.9910832643508911, 1.5094457864761353)
+MESH hero Right Arm loc (-1.2573456764221191, -2.5853734016418457, 2.2641682624816895)
+WRAP Right Arm hero_sleeve.png bbox (-1.6947194337844849, -3.022747278213501, 1.5094454288482666) (-0.8199718594551086, -2.1479995250701904, 3.0188910961151123)
+MESH hero Left Leg loc (0.21911503374576569, -2.271540880203247, 0.7547230124473572)
+WRAP Left Leg hero_pants_wrap.png bbox (-0.21825876832008362, -2.7089147567749023, 2.0539864920010587e-07) (0.656488835811615, -1.8341668844223022, 1.5094457864761353)
+MESH hero Left Arm loc (0.9573453068733215, -2.114624500274658, 2.2641682624816895)
+WRAP Left Arm hero_sleeve.png bbox (0.519971489906311, -2.5519983768463135, 1.5094454288482666) (1.394719123840332, -1.6772505044937134, 3.0188910961151123)
+MESH hero Head loc (-0.15007713437080383, -2.349949836730957, 3.3460147380828857)
+RIG friend objects: [('Woman Head.001', 'MESH'), ('Torso.001', 'MESH'), ('Right Leg.001', 'MESH'), ('Right Arm.001', 'MESH'), ('Plane.009', 'MESH'), ('Plane.010', 'MESH'), ('Plane.011', 'MESH'), ('Plane.012', 'MESH'), ('Plane.013', 'MESH'), ('Plane.014', 'MESH'), ('Plane.015', 'MESH'), ('Plane.016', 'MESH'), ('Plane.017', 'MESH'), ('Man Head.001', 'MESH'), ('Left Leg.001', 'MESH'), ('Left Arm.001', 'MESH'), ('Head.001', 'MESH'), ('Gear.002', 'MESH'), ('Cube.006', 'MESH'), ('Cube.007', 'MESH'), ('Cube.008', 'MESH'), ('Cube.009', 'MESH'), ('Cube.010', 'MESH'), ('Cube.011', 'MESH'), ('Circle.007', 'MESH'), ('Circle.008', 'MESH'), ('Circle.010', 'MESH'), ('Circle.011', 'MESH'), ('Circle.012', 'MESH'), ('Circle.013', 'MESH'), ('Circle.014', 'MESH'), ('Circle.015', 'MESH'), ('Blocky Rig.001', 'ARMATURE')]
+RIG friend bones: ['IkFoot.R.001', 'Master', 'FlipBone', 'Lowertorso', 'Hips', 'Upperleg.R', 'Lowerleg.R', 'Foot.R', 'Leg Settings.R', 'Upperleg.L', 'Lowerleg.L', 'Foot.L', 'Leg Settings.L', 'TorsoXHandle', 'TorsoBendy', 'Uppertorso', 'Upperarm.R', 'Lowerarm.R', 'Hand.R', 'Arm Settings.R', 'Upperarm.L', 'Lowerarm.L', 'Hand.L', 'Arm Settings.L', 'Head', 'Head Stretcher', 'Head.001', 'Settings', 'TorsoTHandle', 'IkArm.R', 'ArmPole.R', 'IkArm.R.001', 'Hand.R.001', 'IkArm.L', 'ArmPole.L', 'IkArm.L.001', 'Hand.L.001', 'IkFeet.R', 'FootPivot.R', 'Left.R', 'Right.R', 'Sider.R', 'Back.R', 'IkFoot.R', 'FootPole.R', 'IkFoot.R.002', 'Foot.R.001', 'IkFeet.L', 'FootPivot.L', 'Left.L', 'Right.L', 'Sider.L', 'Back.L', 'IkFoot.L', 'FootPole.L', 'IkFoot.L.002', 'Foot.L.001']
+CONSTRAINT friend IkFoot.R.001 [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Lowerleg.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Lowerleg.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.L [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend TorsoBendy [('Stretch To', 'STRETCH_TO'), ('Limit Scale', 'LIMIT_SCALE')]
+CONSTRAINT friend Lowerarm.R [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Hand.R [('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Lowerarm.L [('IK', 'IK'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Hand.L [('Transformation', 'TRANSFORM'), ('Copy Rotation', 'COPY_ROTATION')]
+CONSTRAINT friend Head.001 [('Stretch To', 'STRETCH_TO')]
+CONSTRAINT friend Hand.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT friend Hand.L.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT friend Left.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Right.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Back.R [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.R.001 [('Transformation', 'TRANSFORM')]
+CONSTRAINT friend Left.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Right.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Back.L [('Copy Rotation', 'COPY_ROTATION'), ('Limit Rotation', 'LIMIT_ROTATION')]
+CONSTRAINT friend Foot.L.001 [('Transformation', 'TRANSFORM')]
+RIG friend raw bbox (-2.000000476837158, -0.5981663465499878, -3.7948362319184525e-07) (2.000000476837158, 0.5981680154800415, 5.101208686828613)
+RIG friend final bbox (-3.3866138458251953, -3.2806942462921143, -1.5639103878584137e-07) (-0.5733866691589355, -2.219304084777832, 3.500000476837158) k=0.6861118520143732
+MESH friend Torso.001 loc (-1.9800001382827759, -2.7499992847442627, 2.058335065841675)
+WRAP Torso.001 friend_shirt_wrap.png bbox (-2.700972318649292, -3.1789987087249756, 1.3722233772277832) (-1.2590279579162598, -2.32099986076355, 2.7444467544555664)
+MESH friend Right Leg.001 loc (-2.3197174072265625, -2.797743797302246, 0.6861118078231812)
+WRAP Right Leg.001 friend_pants_wrap.png bbox (-2.700972318649292, -3.1789989471435547, 1.5421443322338746e-07) (-1.938462495803833, -2.4164886474609375, 1.3722234964370728)
+MESH friend Right Arm.001 loc (-2.999152183532715, -2.8932323455810547, 2.058335065841675)
+WRAP Right Arm.001 friend_sleeve.png bbox (-3.3804070949554443, -3.2744874954223633, 1.3722233772277832) (-2.6178972721099854, -2.511977195739746, 2.7444467544555664)
+MESH friend Left Leg.001 loc (-1.6402828693389893, -2.7022550106048584, 0.6861118078231812)
+WRAP Left Leg.001 friend_pants_wrap.png bbox (-2.0215377807617188, -3.083510160446167, 1.5421443322338746e-07) (-1.2590279579162598, -2.32099986076355, 1.3722234964370728)
+MESH friend Left Arm.001 loc (-0.960848331451416, -2.6067659854888916, 2.058335065841675)
+WRAP Left Arm.001 friend_sleeve.png bbox (-1.3421032428741455, -2.9880211353302, 1.3722233772277832) (-0.5795934200286865, -2.225510835647583, 2.7444467544555664)
+MESH friend Head.001 loc (-1.9800668954849243, -2.7499501705169678, 3.0418319702148438)
+HAIR MAT Bacon Hair Boy ['Bacon Hair Boy_m']
+HAIR Bacon Hair Boy bbox (-0.7838975787162781, -2.5971028804779053, 3.510000228881836) (0.48389753699302673, -1.822896957397461, 4.384782791137695)
+HAIR MAT BrownHair1 ['Epicjaguara1Mtl.001']
+HAIR BrownHair1 bbox (-2.5981521606445312, -3.106299877166748, 3.179999828338623) (-1.361847996711731, -2.1136999130249023, 4.46337366104126)
