@@ -398,9 +398,9 @@ def load_rig(name, blend_file, x, y, face_file, target_h=3.35, yaw_deg=18, shirt
     bpy.ops.mesh.primitive_plane_add(location=(x, y, head_z))
     face = bpy.context.object; face.name = name + "_face"
     face.rotation_euler = (math.radians(80), 0, 0)
-    fw = 0.80
+    fw = 0.94
     face.scale = (fw, fw * 0.92, 1)
-    face.location = (x + 0.02, y - 0.62, head_z + target_h * 0.035)
+    face.location = (x + 0.02, y - 0.62, head_z + target_h * 0.075)
     bpy.context.view_layer.update()
     parent_keep(face, root)
     face.data.materials.append(tex_mat(name + "_facemat", os.path.join(FACES, face_file)))
@@ -608,16 +608,16 @@ for f in range(1, FRAMES + 1, 4):
         # face/hair parented to root: bounce+squash carry them, no drift
     # camera: 3 fast-cut shots, never static, faces big (snx-style numbers)
     if f < 61:      # shot 1 both characters whole + waterfall right, dolly-in
-        cam.location = (-0.70 + t*0.12, -13.3 + t*0.55, 3.80 + math.sin(t*1.4)*0.10)
-        target.location = (-0.08, -1.1, 2.55)
+        cam.location = (-0.85 + t*0.12, -14.2 + t*0.55, 3.80 + math.sin(t*1.4)*0.10)
+        target.location = (-0.38, -1.1, 2.55)
     elif f < 121:   # shot 2 whip to waterfall, characters still in left frame
         u = t - 2.5
-        cam.location = (0.10 - u*0.22, -13.9 + u*0.45, 4.75 + math.sin(u*1.2)*0.15)
-        target.location = (0.55, 0.0, 3.10)
+        cam.location = (-0.05 - u*0.22, -14.6 + u*0.45, 4.75 + math.sin(u*1.2)*0.15)
+        target.location = (0.25, 0.0, 3.10)
     else:           # shot 3 push back to both faces, nobody cropped
         u = t - 5.0
-        cam.location = (-0.75 + u*0.14, -13.6 + u*0.80, 3.85 - u*0.10)
-        target.location = (-0.15, -1.1, 2.60)
+        cam.location = (-0.90 + u*0.14, -14.4 + u*0.80, 3.85 - u*0.10)
+        target.location = (-0.42, -1.1, 2.60)
     cam.keyframe_insert("location", frame=f)
     target.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
