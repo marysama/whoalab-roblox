@@ -517,9 +517,9 @@ for i in range(5):
     box(f"strip{i}", (-5.9 + i*0.05, -4.9 + i*0.0, 0.10), (0.8, 0.8, 0.2), RED if i % 2 else ORANGE, bevel=0.04)
 
 # v4 foreground density: big studded blocks bottom corners + crates/barrel midground
-for i, (x, m) in enumerate([(-4.9, CYANM), (4.6, ORANGE), (5.7, RED)]):
-    box(f"fg_big{i}", (x, -5.3, 0.45), (1.5, 1.5, 0.9), m, bevel=0.09)
-    cyl(f"fg_big_stud{i}", (x, -5.3, 0.97), 0.28, 0.16, m, verts=14)
+for i, (x, m) in enumerate([(-4.15, CYANM), (3.95, ORANGE), (5.2, RED)]):
+    box(f"fg_big{i}", (x, -4.85, 0.45), (1.5, 1.5, 0.9), m, bevel=0.09)
+    cyl(f"fg_big_stud{i}", (x, -4.85, 0.97), 0.28, 0.16, m, verts=14)
 for i, (x, y, m) in enumerate([(3.9, -2.2, YELLOWM), (3.9, -2.2, PURPLEM), (-4.4, -3.4, GREEN_D)]):
     box(f"crate{i}", (x, y, 0.38 + (0.78 if i == 1 else 0)), (0.78, 0.78, 0.78), m, bevel=0.06,
         rot=(0, 0, math.radians(14 * i)))
@@ -608,12 +608,12 @@ for f in range(1, FRAMES + 1, 4):
         # face/hair parented to root: bounce+squash carry them, no drift
     # camera: 3 fast-cut shots, never static, faces big (snx-style numbers)
     if f < 61:      # shot 1 both characters whole + waterfall right, dolly-in
-        cam.location = (-0.55 + t*0.12, -13.3 + t*0.55, 3.80 + math.sin(t*1.4)*0.10)
-        target.location = (0.05, -1.1, 2.55)
+        cam.location = (-0.70 + t*0.12, -13.3 + t*0.55, 3.80 + math.sin(t*1.4)*0.10)
+        target.location = (-0.08, -1.1, 2.55)
     elif f < 121:   # shot 2 whip to waterfall, characters still in left frame
         u = t - 2.5
-        cam.location = (0.55 - u*0.30, -13.9 + u*0.45, 4.75 + math.sin(u*1.2)*0.15)
-        target.location = (0.85, 0.0, 3.10)
+        cam.location = (0.10 - u*0.22, -13.9 + u*0.45, 4.75 + math.sin(u*1.2)*0.15)
+        target.location = (0.55, 0.0, 3.10)
     else:           # shot 3 push back to both faces, nobody cropped
         u = t - 5.0
         cam.location = (-0.75 + u*0.14, -13.6 + u*0.80, 3.85 - u*0.10)
