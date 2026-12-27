@@ -14,3 +14,7 @@ Karakter scene blocky (src/scene_blocky.py) memakai Starter_Blocky_Rig.blend asl
 - Teknik saja yang diambil (MIT): baju tekstur torso/kaki, animasi spring membal, potongan kamera cepat, wajah besar selalu terlihat. Asset baju/avatar bawaan repo riset TIDAK diambil.
 - Baju: tekstur hoodie/jeans ORIGINAL digambar scripts/make_textures.py -> assets/textures/ (pack Drive tidak punya baju katalog). Tanah: tekstur rumput original tint hijau Roblox dari script yang sama.
 - Rig/wajah/hair tetap dari Drive pack di atas. Wajah flipbook ekspresi per beat dari HD Faces pack.
+
+## Proof v4 (27 Des 2026, user: v3 "masih kurang, revisi proof-nya lagi")
+- Baju wrap penuh: atlas front|side|back original scripts/make_textures_v4.py -> assets/textures/*_wrap.png + *_sleeve.png, UV box-projection di mesh torso/kaki/lengan rig (bukan panel depan).
+- Wajah ekspresi ganti persis di cut kamera (frame 61/121), keyframe hide_render CONSTANT, tidak ada beat kosong. Rambut tekstur asli GLB pack, duduk lebih tinggi. Panah chevron grafis dibuang, diganti foam collar menyatu kolom air. Rig/wajah/hair tetap Drive pack; tidak ada aset katalog/repo riset.
