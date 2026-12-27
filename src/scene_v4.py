@@ -436,7 +436,7 @@ for tag, rig in (("hero", hero), ("friend", friend)):
 
 
 GLB = os.path.join(ROOT, "assets/roblox/old-roblox-items/source/Old Roblox Items/Old Roblox Items.glb")
-def add_hair(rig, want, x, y, top_z, color, width=1.10, seat=0.30):
+def add_hair(rig, want, x, y, top_z, color, width=1.10, seat=0.30, zscale=1.0, flat=False):
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=GLB)
     imported = [o for o in bpy.data.objects if o not in before]
@@ -445,7 +445,8 @@ def add_hair(rig, want, x, y, top_z, color, width=1.10, seat=0.30):
         if o is not keep: bpy.data.objects.remove(o, do_unlink=True)
     if not keep:
         DEBUG.append(f"HAIR MISS {want} {[o.name for o in imported]}"); return
-    if not keep.data.materials:
+    if flat or not keep.data.materials:
+        keep.data.materials.clear()
         keep.data.materials.append(mat(want+"_m", color, 0.42))
     DEBUG.append(f"HAIR MAT {want} {[m.name if m else None for m in keep.data.materials]}")
     bpy.context.view_layer.update()
@@ -453,6 +454,7 @@ def add_hair(rig, want, x, y, top_z, color, width=1.10, seat=0.30):
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
     k = width / max(mx.x - mn.x, 0.001)
     keep.scale = tuple(v * k for v in keep.scale)
+    keep.scale.z *= zscale
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     mn = Vector(map(min, zip(*pts))); mx = Vector(map(max, zip(*pts)))
@@ -465,8 +467,8 @@ def add_hair(rig, want, x, y, top_z, color, width=1.10, seat=0.30):
     bpy.context.view_layer.update()
     pts = [keep.matrix_world @ Vector(c) for c in keep.bound_box]
     DEBUG.append(f"HAIR {want} bbox {tuple(map(min, zip(*pts)))} {tuple(map(max, zip(*pts)))}")
-add_hair(hero, "Bacon Hair Boy", -0.15, -2.35, 3.85, (0.55, 0.28, 0.10), width=1.34, seat=0.30)
-add_hair(friend, "BrownHair1", -1.98, -2.75, 3.50, (0.16, 0.08, 0.05), width=1.28, seat=0.36)
+add_hair(hero, "Bacon Hair Boy", -0.15, -2.35, 3.85, (0.62, 0.34, 0.14), width=1.30, seat=0.34, zscale=0.62, flat=True)
+add_hair(friend, "BrownHair1", -1.98, -2.75, 3.50, (0.16, 0.08, 0.05), width=1.24, seat=0.32, zscale=0.72)
 
 
 # v4: clothing is wrap UV on the rig meshes themselves (see wrap_uv)
@@ -606,16 +608,16 @@ for f in range(1, FRAMES + 1, 4):
         # face/hair parented to root: bounce+squash carry them, no drift
     # camera: 3 fast-cut shots, never static, faces big (snx-style numbers)
     if f < 61:      # shot 1 both characters whole + waterfall right, dolly-in
-        cam.location = (-0.55 + t*0.12, -14.6 + t*0.55, 3.95 + math.sin(t*1.4)*0.10)
-        target.location = (0.05, -1.1, 2.65)
+        cam.location = (-0.55 + t*0.12, -13.3 + t*0.55, 3.80 + math.sin(t*1.4)*0.10)
+        target.location = (0.05, -1.1, 2.55)
     elif f < 121:   # shot 2 whip to waterfall, characters still in left frame
         u = t - 2.5
-        cam.location = (0.55 - u*0.30, -15.0 + u*0.45, 4.9 + math.sin(u*1.2)*0.15)
+        cam.location = (0.55 - u*0.30, -13.9 + u*0.45, 4.75 + math.sin(u*1.2)*0.15)
         target.location = (0.85, 0.0, 3.10)
     else:           # shot 3 push back to both faces, nobody cropped
         u = t - 5.0
-        cam.location = (-0.75 + u*0.14, -14.8 + u*0.80, 4.00 - u*0.10)
-        target.location = (-0.15, -1.1, 2.70)
+        cam.location = (-0.75 + u*0.14, -13.6 + u*0.80, 3.85 - u*0.10)
+        target.location = (-0.15, -1.1, 2.60)
     cam.keyframe_insert("location", frame=f)
     target.keyframe_insert("location", frame=f)
     for i, s in enumerate(spray):
